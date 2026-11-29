@@ -1,5 +1,7 @@
 import axios from "axios"
 import getCookie from "./getCookie"
+import getMessage from "./getMessage"
+
 
 const api = axios.create({
     baseURL: import.meta.env.VITE_API_URL,
@@ -19,7 +21,20 @@ api.interceptors.request.use(async (config) => {
   }
   if (token)
     config.headers["X-CSRFToken"] = token
-  return config;
+  return (config)
 })
+
+api.interceptors.response.use(
+  (res) => res,
+  (error) => {
+    if (import.meta.env.DEV) {
+      console.error("API error:", error)
+    }
+
+    const err = new Error(getMessage(error))
+    err.status = error.response?.status
+    return (Promise.reject(err))
+  }
+)
 
 export default api

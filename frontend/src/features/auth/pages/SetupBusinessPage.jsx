@@ -4,6 +4,7 @@ import SubmitButton from '../components/SubmitButton'
 import Footer from '../components/CardFooter'
 import Intro from '../components/CardIntro'
 import authService from '../services/authService'
+import FormError from '../components/FormError'
 import { useState } from 'react'
 
 const SetupForm = () => {
@@ -15,19 +16,26 @@ const SetupForm = () => {
     }
 
     const [form, setForm] = useState(initialState)
+    const [errorMessage, setErrorMessage] = useState('')
 
-    const handleSetup = (event) => {
+    const handleSetup = async (event) => {
         event.preventDefault()
-        authService.signUp({
-            first_name: form.firstName,
-            last_name: form.lastName,
-            email: form.email,
-            password: form.password
-        })
+        try {
+            await authService.signUp({
+                first_name: form.firstName,
+                last_name: form.lastName,
+                email: form.email,
+                password: form.password
+            })
+        } catch(error) {
+            setErrorMessage(error.message)
+        }
     }
 
     return (
         <form className="flex flex-col gap-4" onSubmit={handleSetup}>
+            <FormError message={errorMessage} />
+
             <FormInput
                 value={form.firstName}
                 setForm={setForm}
