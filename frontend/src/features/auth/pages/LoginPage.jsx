@@ -4,6 +4,7 @@ import SubmitButton from '../components/SubmitButton'
 import Footer from '../components/CardFooter'
 import Intro from '../components/CardIntro'
 import authService from '../services/authService'
+import FormError from '../components/FormError'
 import { useState } from 'react'
 
 
@@ -36,15 +37,21 @@ const LoginOptions = ({value, setForm}) => {
 
 const LoginForm = () => {
     const [form, setForm] = useState({email: "", password: "", remember: false})
+    const [errorMessage, setErrorMessage] = useState('')
 
-    const handleLogin = (event) => {
+    const handleLogin = async (event) => {
         event.preventDefault();
-        console.log(event.target.elements.email.value)
-        authService.login({email: form.email, password: form.password, remember: form.remember})
+        try {
+            await authService.login({email: form.email, password: form.password, remember: form.remember})
+        } catch(error) {
+            setErrorMessage(error.message)
+        }
     }
-
+        
     return (
         <form className="flex flex-col gap-4" onSubmit={handleLogin}>
+            <FormError message={errorMessage} />
+            
             <FormInput
                 value={form.email}
                 setForm={setForm}
