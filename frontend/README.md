@@ -9,7 +9,7 @@ Before running the frontend, create a `.env.development` file in the `frontend/`
 Add the required environment variables:
 
 ```env
-VITE_API_URL=http://localhost:8000
+VITE_API_URL=/api
 ```
 
 **Note:** `.env.development` is not committed to Git. Each team member must create their own local copy.
