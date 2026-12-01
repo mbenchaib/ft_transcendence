@@ -68,7 +68,7 @@ const AccessPanel = ({children}) => {
 const AuthLayout = ({children}) => {
 
     return (
-        <main className="bg-[#F2F0EB]">
+        <main className="min-h-screen flex flex-col bg-[#F2F0EB]">
             <Hero />
             <AccessPanel>{children}</AccessPanel>
             <AuthFooter />
