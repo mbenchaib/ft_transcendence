@@ -15,8 +15,8 @@ const forgotPassword = async (email) => {
   return (response.data)
 }
 
-const resetPassword = async () => {
-  const response = await api.post('/auth/password/reset/confirm', email)
+const resetPassword = async (data) => {
+  const response = await api.post('/auth/password/reset/confirm', data)
   return (response.data)
 }
 
