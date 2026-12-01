@@ -2,13 +2,17 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-## Environment Variables
+## Environment Setup
 
-Before running the frontend, create a `.env.development` file
-in the frontend directory.
+Before running the frontend, create a `.env.development` file in the `frontend/` directory.
 
-Each team member must create this file locally because
-it is not committed to Git.
+Add the required environment variables:
+
+```env
+VITE_API_URL=http://localhost:8000
+```
+
+**Note:** `.env.development` is not committed to Git. Each team member must create their own local copy.
 
 Currently, two official plugins are available:
 
