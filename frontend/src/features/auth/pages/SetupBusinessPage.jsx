@@ -76,7 +76,7 @@ const SetupForm = () => {
                 type="password"
                 id="password"
                 name="password"
-                placeholder="Enter you password"
+                placeholder="Enter your password"
                 minLength={15}
                 maxLength={64}
                 required

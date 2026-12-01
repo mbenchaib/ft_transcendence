@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import AuthLayout from '../components/AuthLayout'
 import FormInput from '../components/FormInput'
 import SubmitButton from '../components/SubmitButton'
@@ -30,7 +31,7 @@ const LoginOptions = ({value, setForm}) => {
                 <label className="text-sm text-[#625F57]" htmlFor="remember-me">Remember me</label>
             </div>
 
-            <p className="text-sm text-[#171713] text-semibold">Forgot password?</p>
+            <Link className="text-sm text-[#171713] text-semibold" to="/forgot-password">Forgot password?</Link>
         </div>
     )
 }
@@ -70,7 +71,7 @@ const LoginForm = () => {
                 type="password"
                 id="password"
                 name="password"
-                placeholder="Enter you password"
+                placeholder="Enter your password"
                 minLength={15}
                 maxLength={64}
                 required

@@ -5,6 +5,8 @@ import Dashboard from '@/features/dashboard/pages/Dashboard'
 import './index.css'
 import PrivacyPolicy from '@/features/legal/pages/PrivacyPolicy'
 import TermsOfService from '@/features/legal/pages/TermsOfService'
+import ForgotPassword from '@/features/auth/pages/ForgotPassword'
+import ResetPassword from '@/features/auth/pages/ResetPassword'
 
 function App() {
 
@@ -17,6 +19,10 @@ function App() {
 
                 <Route path="/privacy-policy" element={<PrivacyPolicy />} />
                 <Route path="/terms" element={<TermsOfService />} />
+
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
+
             </Routes>
         </BrowserRouter>
     )
