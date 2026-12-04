@@ -1,4 +1,8 @@
 from .imports import *
+from django.views.decorators.csrf import csrf_protect
+from django.utils.decorators import method_decorator
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 
 # 1. CSRF INITIALIZER — Frontend calls this ONCE on page load
 @ensure_csrf_cookie
@@ -9,6 +13,7 @@ def get_csrf(request):
     return JsonResponse({"message": "CSRF cookie set."})
 
 # 2. REGISTER VIEW
+@csrf_protect
 @api_view(['POST'])
 @authentication_classes([SessionAuthentication])
 @permission_classes([AllowAny])
@@ -22,7 +27,12 @@ def register(request):
         return JsonResponse({"error": "All fields are required."}, status=400)
 
     try:
-        user = User.objects.create_user(username=email, email=email, password=password, first_name=first_name, last_name=last_name, is_staff=True)
+        validate_password(password)
+    except ValidationError as exc:
+        return JsonResponse({"error": " ".join(exc.messages)}, status=400)
+
+    try:
+        user = User.objects.create_user(username=email, email=email, password=password, first_name=first_name, last_name=last_name)
     except IntegrityError:
         return JsonResponse({"error": "Email already registered."}, status=409)
 
@@ -30,6 +40,7 @@ def register(request):
 
 
 # 3. LOGIN VIEW
+@csrf_protect
 @api_view(['POST'])
 @authentication_classes([SessionAuthentication])
 @permission_classes([AllowAny])
@@ -57,6 +68,7 @@ def login_view(request):
 
 
 # 4. LOGOUT VIEW
+@csrf_protect
 @api_view(['POST'])
 @authentication_classes([SessionAuthentication])
 @permission_classes([IsAuthenticated])
