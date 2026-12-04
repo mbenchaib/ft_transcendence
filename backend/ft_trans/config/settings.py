@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.postgres',
 
     #third party apps
     'rest_framework',
@@ -92,20 +93,17 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-if os.environ.get('DB_HOST'):
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.postgresql',
-            'NAME': os.environ.get('DB_NAME', 'ft_transcendence'),
-            'USER': os.environ.get('DB_USER', 'ft_user'),
-            'PASSWORD': os.environ.get('DB_PASSWORD', ''),
-            'HOST': os.environ['DB_HOST'],
-            'PORT': os.environ.get('DB_PORT', '5432'),
-        }
+# postgres only: we use ArrayField and other postgres features
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': os.environ.get('DB_NAME', 'ft_transcendence'),
+        'USER': os.environ.get('DB_USER', 'ft_user'),
+        'PASSWORD': os.environ.get('DB_PASSWORD', ''),
+        'HOST': os.environ.get('DB_HOST', 'localhost'),
+        'PORT': os.environ.get('DB_PORT', '5432'),
     }
-else:
-    # Local development and test fallback only.
-    DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': BASE_DIR / 'db.sqlite3'}}
+}
 
 
 # Password validation
@@ -156,6 +154,8 @@ MAILERS = {
 
 # user model
 AUTH_USER_MODEL = "users.User"
+# ids are big integers, like the migrations (django 6 default)
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # csrf setting 
 CSRF_TRUSTED_ORIGINS = os.environ.get('CSRF_TRUSTED_ORIGINS', 'http://localhost:8080,http://localhost:5173').split(',')
