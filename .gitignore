@@ -3,3 +3,8 @@ __pycache__/
 *.py[cod]
 /backend/postgres_data/
 /backend/ft_trans/db.sqlite3
+
+postman
+.postman
+
+.env

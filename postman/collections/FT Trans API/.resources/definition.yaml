@@ -1,0 +1,5 @@
+$kind: collection
+description: Django REST backend (session auth + CSRF). Run "Get CSRF" first, then Login.
+variables:
+  base_url: http://localhost:8000
+  csrf_token: ""

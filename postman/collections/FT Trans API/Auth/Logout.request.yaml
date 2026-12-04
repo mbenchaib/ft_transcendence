@@ -1,0 +1,7 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/auth/logout'
+order: 4000
+headers:
+  - key: X-CSRFToken
+    value: '{{csrf_token}}'
