@@ -1,0 +1,108 @@
+from .imports import *
+
+class AccountTokenGenerator(PasswordResetTokenGenerator):
+    def __init__(self, purpose):
+        self.purpose = purpose
+        super().__init__()
+
+    def _make_hash_value(self, user, timestamp):
+        return (
+            f"{self.purpose}"
+            f"{user.pk}"
+            f"{user.password}"
+            f"{timestamp}"
+            f"{user.email}"
+        )
+
+
+password_reset_tokens = AccountTokenGenerator("password_reset")
+email_verification_tokens = AccountTokenGenerator("email_verification")
+
+@api_view(['POST'])
+@authentication_classes([])
+@permission_classes([AllowAny])
+def pass_reset(request):
+    email = request.data.get('email')
+
+    if not email:
+        return Response(
+            {"message": "Email is required."},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    try:
+        user = User.objects.get(email=email)
+    except  Exception:
+        return Response({"message": ("If an account exists with this email, a reset link has been sent.")},status=status.HTTP_200_OK)
+
+    if user.is_active:
+        uid = user.pk
+        token = password_reset_tokens.make_token(user)
+
+        params = urlencode({
+            "uid": uid,
+            "token": token,
+        })
+
+        reset_url = (
+            f"{settings.PASSWORD_RESET_FRONTEND_URL}?{params}"
+        )
+
+        send_mail(
+            subject="Reset your password",
+            message=(
+                "You requested a password reset.\n\n"
+                f"Use this link to reset your password:\n"
+                f"{reset_url}\n\n"
+                "If you did not request this, ignore this email."
+            ),
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[user.email],
+            fail_silently=False,
+        )
+
+    return Response(
+        {
+            "message": (
+                "If an account exists with this email, "
+                "a reset link has been sent."
+            )
+        },
+        status=status.HTTP_200_OK
+    )
+
+@api_view(['POST'])
+@authentication_classes([])
+@permission_classes([AllowAny])
+def rest_confirm(request):
+    uid = request.data.get("uid")
+    token = request.data.get("token")
+    password = request.data.get("password")
+
+    if not uid or not token or not password:
+        return Response(
+            {"error": "Invalid reset link."},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    try:
+        user = User.objects.get(pk=uid)
+    except Exception:
+        return Response(
+            {"error": "Invalid reset link."},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    if not user.is_active or not password_reset_tokens.check_token(user, token):
+        return Response(
+            {"error": "Invalid or expired reset link."},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    user.set_password(password)
+    user.save(update_fields=["password"])
+
+    return Response(
+        {"message": "Password reset successfully."},
+        status=status.HTTP_200_OK
+    )

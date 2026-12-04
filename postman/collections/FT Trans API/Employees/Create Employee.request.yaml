@@ -1,0 +1,17 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/auth/employees/'
+order: 2000
+description: Admin only. Requires login session.
+headers:
+  - key: X-CSRFToken
+    value: '{{csrf_token}}'
+body:
+  type: json
+  content: |-
+    {
+      "first_name": "Jane",
+      "last_name": "Smith",
+      "email": "jane@example.com",
+      "password": "StrongPass123"
+    }
