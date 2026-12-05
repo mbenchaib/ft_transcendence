@@ -1,12 +1,40 @@
-import axios from 'axios'
+import axios from "axios"
+import getCookie from "./getCookie"
+import getMessage from "./getMessage"
 
-function cookie(name) {
-  return document.cookie.split('; ').find(part => part.startsWith(`${name}=`))?.split('=')[1]
-}
-const api = axios.create({ baseURL: '/', withCredentials: true })
-api.interceptors.request.use(config => {
-  const token = cookie('csrftoken')
-  if (token) config.headers['X-CSRFToken'] = decodeURIComponent(token)
-  return config
+
+const api = axios.create({
+    baseURL: import.meta.env.VITE_API_URL,
+    withCredentials: true
 })
+
+const csrf = axios.create({
+    baseURL: import.meta.env.VITE_API_URL,
+    withCredentials: true
+})
+
+api.interceptors.request.use(async (config) => {
+  let token = getCookie("csrftoken")
+  if (!token){
+    await csrf.get('/auth/csrf')
+    token = getCookie("csrftoken")
+  }
+  if (token)
+    config.headers["X-CSRFToken"] = token
+  return (config)
+})
+
+api.interceptors.response.use(
+  (res) => res,
+  (error) => {
+    if (import.meta.env.DEV) {
+      console.error("API error:", error)
+    }
+
+    const err = new Error(getMessage(error))
+    err.status = error.response?.status
+    return (Promise.reject(err))
+  }
+)
+
 export default api
