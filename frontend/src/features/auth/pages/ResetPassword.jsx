@@ -80,7 +80,7 @@ const ResetPassword = () => {
                     </CardContent>
                 )}
                 <CardFooter>
-                    {state === 'reset' && <SubmitButton form="reset-form" label="Reset Password" />}
+                    {state === 'reset' && <SubmitButton formId="reset-form" label="Reset Password" />}
                     {state === 'success' && <Button className="w-full"><Link to="/login">Back to login</Link></Button>}
                 </CardFooter>
             </Card>
