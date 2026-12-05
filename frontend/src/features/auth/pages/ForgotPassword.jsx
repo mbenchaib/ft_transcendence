@@ -59,7 +59,7 @@ const ForgotPassword = () => {
                 </CardHeader>
                 {state === 'forgot' && (
                     <CardContent>
-                        <form className="flex flex-col gap-4" onSubmit={handlePasswordForgot}>
+                        <form id="forgot-form" className="flex flex-col gap-4" onSubmit={handlePasswordForgot}>
                             <FormError message={errorMessage} />
 
                             <FormInput
@@ -76,7 +76,7 @@ const ForgotPassword = () => {
                     </CardContent>
                 )}
                 <CardFooter>
-                    {state === 'forgot' && <SubmitButton label="Send Reset Link" />}
+                    {state === 'forgot' && <SubmitButton formId="forgot-form" label="Send Reset Link" />}
                     {state === 'success' && <Button className="w-full"><Link to="/login">Back to login</Link></Button>}
                 </CardFooter>
             </Card>
