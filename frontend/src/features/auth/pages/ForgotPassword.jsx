@@ -1,6 +1,5 @@
 import {
   Card,
-  CardAction,
   CardContent,
   CardDescription,
   CardFooter,
@@ -17,7 +16,7 @@ import { Link } from 'react-router'
 import { MailCheck } from "lucide-react"
 import authService from "../services/authService"
 
-const  variants = {
+const variants = {
     forgot: {
         title: "Reset Password",
         description: "Enter the email address associated with your account, and we'll email you a link to reset your password.",
@@ -59,7 +58,7 @@ const ForgotPassword = () => {
                 </CardHeader>
                 {state === 'forgot' && (
                     <CardContent>
-                        <form className="flex flex-col gap-4" onSubmit={handlePasswordForgot}>
+                        <form id="forgot-form" className="flex flex-col gap-4" onSubmit={handlePasswordForgot}>
                             <FormError message={errorMessage} />
 
                             <FormInput
@@ -76,7 +75,7 @@ const ForgotPassword = () => {
                     </CardContent>
                 )}
                 <CardFooter>
-                    {state === 'forgot' && <SubmitButton label="Send Reset Link" />}
+                    {state === 'forgot' && <SubmitButton formId="forgot-form" label="Send Reset Link" />}
                     {state === 'success' && <Button className="w-full"><Link to="/login">Back to login</Link></Button>}
                 </CardFooter>
             </Card>

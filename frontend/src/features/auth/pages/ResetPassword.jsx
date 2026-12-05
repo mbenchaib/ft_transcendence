@@ -39,7 +39,7 @@ const ResetPassword = () => {
     const handlePasswordReset = async (event) => {
         event.preventDefault();
         try {
-            await authService.forgotPassword({uid:searchParams.get(uid), token:searchParams.get(token), password: form.password})
+            await authService.resetPassword({uid: searchParams.get("uid"), token: searchParams.get("token"), password: form.password})
             setState('success')
         } catch(error) {
             setErrorMessage(error.message)
@@ -61,7 +61,7 @@ const ResetPassword = () => {
                 </CardHeader>
                 {state === 'reset' && (
                     <CardContent>
-                        <form className="flex flex-col gap-4" onSubmit={handlePasswordReset}>
+                        <form id="reset-form" className="flex flex-col gap-4" onSubmit={handlePasswordReset}>
                             <FormError message={errorMessage} />
 
                             <FormInput
@@ -80,7 +80,7 @@ const ResetPassword = () => {
                     </CardContent>
                 )}
                 <CardFooter>
-                    {state === 'reset' && <SubmitButton label="Reset Password" />}
+                    {state === 'reset' && <SubmitButton formId="reset-form" label="Reset Password" />}
                     {state === 'success' && <Button className="w-full"><Link to="/login">Back to login</Link></Button>}
                 </CardFooter>
             </Card>
