@@ -1,5 +1,8 @@
 from django.contrib import admin
 from django.urls import path, include
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+
+from apps.core.views import GlobalSearchView
 from .health import health
 
 urlpatterns = [
@@ -8,4 +11,7 @@ urlpatterns = [
     path('api/auth/', include('apps.users.urls')),
     path('api/clients/', include('apps.clients.urls')),
     path('api/company/', include('apps.company.urls')),
+    path('api/search', GlobalSearchView.as_view(), name='search'),
+    path('api/schema', SpectacularAPIView.as_view(), name='schema'),
+    path('api/docs', SpectacularSwaggerView.as_view(url_name='schema'), name='docs'),
 ]

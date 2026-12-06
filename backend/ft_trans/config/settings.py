@@ -49,12 +49,15 @@ INSTALLED_APPS = [
 
     #third party apps
     'rest_framework',
+    'drf_spectacular',
+    'django_filters',
 
 
     #local apps
     'apps.users',
     'apps.clients',
     'apps.company',
+    'apps.core',
 ]
 
 MIDDLEWARE = [
@@ -195,7 +198,23 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',
     ],
-    # lists answer {"count", "next", "previous", "results"}, 25 per page (?page=2)
-    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    # every error also has "error" with one message, like the auth views
+    'EXCEPTION_HANDLER': 'apps.core.exceptions.api_exception_handler',
+    # lists answer {"count", "next", "previous", "results"}, ?page=2, ?page_size= up to 100
+    'DEFAULT_PAGINATION_CLASS': 'apps.core.pagination.PageNumberPagination',
     'PAGE_SIZE': 25,
+    # ?field=value filters, ?search= and ?ordering= on the fields each view declares
+    'DEFAULT_FILTER_BACKENDS': [
+        'django_filters.rest_framework.DjangoFilterBackend',
+        'apps.core.filters.DescribedSearchFilter',
+        'apps.core.filters.DeclaredOrderingFilter',
+    ],
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+}
+
+# api docs at /api/docs
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'Car Rental CRM API',
+    'VERSION': '0.1.0',
+    'SERVE_INCLUDE_SCHEMA': False,
 }
