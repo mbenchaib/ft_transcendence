@@ -39,7 +39,7 @@ const ResetPassword = () => {
     const handlePasswordReset = async (event) => {
         event.preventDefault();
         try {
-            await authService.forgotPassword({uid:searchParams.get(uid), token:searchParams.get(token), password: form.password})
+            await authService.resetPassword({uid:searchParams.get("uid"), token:searchParams.get("token"), password: form.password})
             setState('success')
         } catch(error) {
             setErrorMessage(error.message)
