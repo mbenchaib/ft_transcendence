@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     #local apps
     'apps.users',
     'apps.clients',
+    'apps.vehicles',
 ]
 
 MIDDLEWARE = [
