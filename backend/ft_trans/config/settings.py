@@ -167,6 +167,11 @@ SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 APPEND_SLASH = True
 
+# drf: every api error also gets an "error" message, read by the frontend (getMessage.js)
+REST_FRAMEWORK = {
+    'EXCEPTION_HANDLER': 'config.exceptions.api_exception_handler',
+}
+
 # reset password settings
 PASSWORD_RESET_FRONTEND_URL = (
     "http://localhost:5173/reset-password"
