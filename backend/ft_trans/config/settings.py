@@ -173,6 +173,12 @@ REST_FRAMEWORK = {
     'EXCEPTION_HANDLER': 'config.exceptions.api_exception_handler',
 }
 
+# uploaded files (vehicle documents). no MEDIA_URL on purpose: files are only sent by the download endpoint,
+# which checks permissions
+MEDIA_ROOT = os.environ.get('MEDIA_ROOT', BASE_DIR / 'media')
+# 4 MB: nginx refuses request bodies over 5 MB (client_max_body_size)
+VEHICLE_DOCUMENT_MAX_SIZE = 4 * 1024 * 1024
+
 # reset password settings
 PASSWORD_RESET_FRONTEND_URL = (
     "http://localhost:5173/reset-password"

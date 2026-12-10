@@ -1,7 +1,9 @@
+from django.urls import reverse
 from django.utils import timezone
 from rest_framework import serializers
 
-from .models import FIRST_YEAR, Vehicle, normalize_plate
+from .models import FIRST_YEAR, Vehicle, VehicleDocument, normalize_plate
+from .validation import check_upload
 
 
 class VehicleSerializer(serializers.ModelSerializer):
@@ -33,3 +35,31 @@ class VehicleSerializer(serializers.ModelSerializer):
         if self.instance and value < self.instance.mileage:
             raise serializers.ValidationError(f'Mileage cannot go down (currently {self.instance.mileage} km).')
         return value
+
+
+class VehicleDocumentSerializer(serializers.ModelSerializer):
+    file = serializers.FileField(write_only=True)
+    uploaded_by = serializers.SerializerMethodField()
+    download_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = VehicleDocument
+        fields = ['id', 'kind', 'file', 'original_name', 'mime_type', 'size', 'uploaded_by', 'uploaded_at',
+                  'download_url']
+        read_only_fields = ['id', 'original_name', 'mime_type', 'size', 'uploaded_at']
+
+    def get_uploaded_by(self, document):
+        return document.uploaded_by.email if document.uploaded_by else None
+
+    def get_download_url(self, document):
+        return reverse('vehicle-document-download', args=[document.vehicle_id, document.pk])
+
+    def validate(self, data):
+        upload = data['file']
+        mime_type, extension = check_upload(upload)
+        data['original_name'] = upload.name[:200]
+        data['mime_type'] = mime_type
+        data['size'] = upload.size
+        # the extension on disk comes from the content, not from the name sent
+        upload.name = f'document{extension}'
+        return data

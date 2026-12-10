@@ -26,6 +26,9 @@ __pycache__/
 /backend/postgres_data/
 /backend/ft_trans/db.sqlite3
 
+# Uploaded files (vehicle documents)
+/backend/ft_trans/media/
+
 postman
 .postman
 
