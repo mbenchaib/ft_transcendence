@@ -33,7 +33,6 @@ class VehicleViewSet(viewsets.ModelViewSet):
     ordering_fields = ['plate', 'brand', 'year', 'price_per_day', 'mileage', 'created_at']
 
 
-# /api/vehicles/<vehicle_pk>/documents/: list, upload, download, delete. no edit: delete and upload again
 class VehicleDocumentViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, mixins.DestroyModelMixin,
                              viewsets.GenericViewSet):
     serializer_class = VehicleDocumentSerializer

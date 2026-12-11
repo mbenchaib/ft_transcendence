@@ -60,6 +60,5 @@ class VehicleDocumentSerializer(serializers.ModelSerializer):
         data['original_name'] = upload.name[:200]
         data['mime_type'] = mime_type
         data['size'] = upload.size
-        # the extension on disk comes from the content, not from the name sent
         upload.name = f'document{extension}'
         return data

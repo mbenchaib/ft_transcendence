@@ -4,7 +4,6 @@ from .models import Vehicle
 
 
 class VehicleFilter(django_filters.FilterSet):
-    # ?status=available&status=maintenance -> either one
     status = django_filters.MultipleChoiceFilter(choices=Vehicle.Status.choices)
     brand = django_filters.CharFilter(field_name='brand', lookup_expr='iexact')
     seats_min = django_filters.NumberFilter(field_name='seats', lookup_expr='gte')

@@ -51,7 +51,6 @@ class   Vehicle(models.Model):
         return f'{self.brand} {self.model} ({self.plate})'
 
 
-# vehicles/2026/12/<random>.pdf: the name sent by the client is never used on disk
 def document_path(document, filename):
     return f'vehicles/{timezone.now():%Y/%m}/{uuid.uuid4().hex}{PurePath(filename).suffix.lower()}'
 
@@ -82,8 +81,6 @@ class VehicleDocument(models.Model):
         return f'{self.original_name} ({self.vehicle.plate})'
 
 
-# when a document row is deleted (alone or with its car), remove its file too.
-# after commit: if the delete is rolled back, the file must still be there
 def delete_document_file(sender, instance, **kwargs):
     name, storage = instance.file.name, instance.file.storage
     transaction.on_commit(lambda: storage.delete(name))

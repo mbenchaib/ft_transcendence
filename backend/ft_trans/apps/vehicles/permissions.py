@@ -9,7 +9,6 @@ class ModelPermissions(DjangoModelPermissions):
     }
 
 
-# documents follow their car: read them with view_vehicle, upload or delete them with change_vehicle
 class VehicleDocumentPermissions(DjangoModelPermissions):
     perms_map = {
         'GET': ['vehicles.view_vehicle'],

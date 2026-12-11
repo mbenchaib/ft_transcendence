@@ -1,7 +1,6 @@
 from rest_framework.views import exception_handler
 
 
-# first readable message of a drf error body: {"detail": ...}, {"field": [...]} or [...]
 def first_message(data):
     if isinstance(data, dict):
         if 'detail' in data:
@@ -15,7 +14,6 @@ def first_message(data):
     return str(data)
 
 
-# same body as drf, plus "error" with one message, like the auth views ({"error": "..."})
 def api_exception_handler(exc, context):
     response = exception_handler(exc, context)
     if response is not None:

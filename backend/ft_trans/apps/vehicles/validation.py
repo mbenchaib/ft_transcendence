@@ -1,7 +1,6 @@
 from django.conf import settings
 from rest_framework.exceptions import ValidationError
 
-# first bytes ("magic numbers") of each accepted format -> (MIME type, extension on disk)
 SIGNATURES = [
     (b'\xff\xd8\xff', ('image/jpeg', '.jpg')),
     (b'\x89PNG\r\n\x1a\n', ('image/png', '.png')),
@@ -18,7 +17,6 @@ def detect(head):
     return None
 
 
-# the type comes from the content, never from the file name. returns (mime_type, extension)
 def check_upload(upload):
     limit = settings.VEHICLE_DOCUMENT_MAX_SIZE
     if upload.size == 0:

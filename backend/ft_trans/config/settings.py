@@ -168,15 +168,11 @@ SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 APPEND_SLASH = True
 
-# drf: every api error also gets an "error" message, read by the frontend (getMessage.js)
 REST_FRAMEWORK = {
     'EXCEPTION_HANDLER': 'config.exceptions.api_exception_handler',
 }
 
-# uploaded files (vehicle documents). no MEDIA_URL on purpose: files are only sent by the download endpoint,
-# which checks permissions
 MEDIA_ROOT = os.environ.get('MEDIA_ROOT', BASE_DIR / 'media')
-# 4 MB: nginx refuses request bodies over 5 MB (client_max_body_size)
 VEHICLE_DOCUMENT_MAX_SIZE = 4 * 1024 * 1024
 
 # reset password settings
