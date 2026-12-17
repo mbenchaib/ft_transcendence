@@ -4,10 +4,11 @@
   "template": {
     "settings": {
       "number_of_shards": 1,
-      "number_of_replicas": 0
+      "number_of_replicas": 0,
+      "index.lifecycle.name": "crm-logs-retention"
     }
   },
   "_meta": {
-    "description": "CRM development logging index template for single-node Elasticsearch"
+    "description": "CRM logging with seven-day index retention and snapshot protection"
   }
 }

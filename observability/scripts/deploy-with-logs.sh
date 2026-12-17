@@ -76,10 +76,15 @@ echo "[7/9] Starting Elasticsearch..."
 "${COMPOSE[@]}" up -d --wait \
     --wait-timeout 420 elasticsearch
 
-echo "[8/9] Configuring Elasticsearch and Logstash..."
+echo "[8/9] Configuring Elasticsearch, archiving and retention..."
 
 bash observability/scripts/sync-elasticsearch-ca.sh
 bash observability/scripts/configure-logstash-user.sh
+
+bash observability/scripts/configure-snapshot-repository.sh
+bash observability/scripts/configure-log-archive.sh
+bash observability/scripts/configure-log-retention.sh
+
 bash observability/scripts/apply-index-template.sh
 
 echo "[9/9] Starting complete infrastructure..."

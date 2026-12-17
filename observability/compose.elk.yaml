@@ -28,6 +28,7 @@ services:
       - /setup/create-certs.sh
     volumes:
       - elasticsearch_certs:/usr/share/elasticsearch/config/certs
+      - elasticsearch_snapshots:/usr/share/elasticsearch/snapshots
       - ./setup/create-certs.sh:/setup/create-certs.sh:ro
     networks:
       - observability_net
@@ -40,6 +41,7 @@ services:
         condition: service_completed_successfully
     environment:
       - node.name=es01
+      - path.repo=/usr/share/elasticsearch/snapshots
       - discovery.type=single-node
       - ELASTIC_PASSWORD=${ELASTIC_PASSWORD:?Set ELASTIC_PASSWORD}
       - ES_JAVA_OPTS=-Xms768m -Xmx768m
@@ -57,6 +59,7 @@ services:
 
     volumes:
       - elasticsearch_data:/usr/share/elasticsearch/data
+      - elasticsearch_snapshots:/usr/share/elasticsearch/snapshots
       - elasticsearch_certs:/usr/share/elasticsearch/config/certs:ro
     networks:
       observability_net:
@@ -195,6 +198,7 @@ networks:
     internal: true
 
 volumes:
+  elasticsearch_snapshots:
   elasticsearch_data:
   elasticsearch_certs:
   filebeat_data:
