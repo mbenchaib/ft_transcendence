@@ -1,6 +1,9 @@
 .DEFAULT_GOAL := up
 
-COMPOSE := docker compose -p ft_transcendence --env-file .env -f compose.yaml
+COMPOSE_PROJECT_NAME ?= ft_transcendence
+export COMPOSE_PROJECT_NAME
+
+COMPOSE := docker compose -p $(COMPOSE_PROJECT_NAME) --env-file .env -f compose.yaml
 
 .PHONY: up down logs status
 

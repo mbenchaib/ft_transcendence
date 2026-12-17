@@ -4,7 +4,7 @@ set -euo pipefail
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$PROJECT_ROOT"
 
-export COMPOSE_PROJECT_NAME=ft_transcendence
+export COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-ft_transcendence}"
 
 COMPOSE=(
     docker compose
@@ -65,9 +65,9 @@ echo "[5/9] Starting application services..."
 
 echo "[6/9] Refreshing Docker log paths..."
 
-unset NGINX_DOCKER_LOG_DIR BACKEND_DOCKER_LOG_DIR
-
 python3 observability/scripts/refresh-log-paths.py
+
+unset NGINX_DOCKER_LOG_DIR BACKEND_DOCKER_LOG_DIR
 
 "${COMPOSE[@]}" config --quiet
 
