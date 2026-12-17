@@ -9,10 +9,10 @@ scrape_configs:
   - job_name: "crm_health"
     metrics_path: /probe
     params:
-      module: [http_2xx]
+      module: [https_2xx]
     static_configs:
       - targets:
-          - http://nginx:80/api/health/
+          - https://nginx:443/api/health/
     relabel_configs:
       - source_labels: [__address__]
         target_label: __param_target

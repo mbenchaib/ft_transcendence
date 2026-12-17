@@ -32,3 +32,9 @@ postman
 # Build artifacts
 frontend/node_modules/
 frontend/dist/
+
+# Additional environment files
+*.env
+
+# Generated Nginx TLS certificates
+/nginx/certs/

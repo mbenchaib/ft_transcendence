@@ -1,5 +1,3 @@
-name: crm-monitoring
-
 services:
   prometheus:
     image: prom/prometheus:v3.5.0
@@ -9,6 +7,7 @@ services:
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
+
   blackbox:
     image: prom/blackbox-exporter:v0.27.0
     restart: unless-stopped
@@ -16,14 +15,10 @@ services:
       - --config.file=/etc/blackbox_exporter/config.yml
     volumes:
       - ./blackbox/blackbox.yml:/etc/blackbox_exporter/config.yml:ro
+      - ../nginx/certs/nginx.crt:/etc/blackbox_exporter/certs/nginx.crt:ro
     networks:
       - default
-      - crm_frontend
+      - frontend_net
 
 volumes:
   prometheus_data:
-
-networks:
-  crm_frontend:
-    external: true
-    name: ft_transcendence_frontend_net
