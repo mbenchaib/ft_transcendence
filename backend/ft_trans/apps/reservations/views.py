@@ -2,9 +2,11 @@ from decimal import Decimal
 
 from django.db.models import DecimalField, Sum, Value
 from django.db.models.functions import Coalesce
-from rest_framework import mixins, viewsets
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import filters, mixins, status, viewsets
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.decorators import action
+from rest_framework.generics import get_object_or_404
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 
@@ -12,10 +14,11 @@ from apps.vehicles.permissions import ModelPermissions
 from config.exceptions import Conflict
 
 from . import services
+from .filters import ReservationFilter, StableOrderingFilter
 from .models import Reservation
 from .permissions import ChangePermissions
-from .serializers import (CancelSerializer, ReservationSerializer, ReturnSerializer, StartSerializer,
-                          StatusChangeSerializer)
+from .serializers import (CancelSerializer, NoteSerializer, PaymentSerializer, ReservationSerializer,
+                          ReturnSerializer, StartSerializer, StatusChangeSerializer)
 
 
 class ReservationPagination(PageNumberPagination):
@@ -30,7 +33,12 @@ class ReservationViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mixins.
     authentication_classes = [SessionAuthentication]
     permission_classes = [ModelPermissions]
     pagination_class = ReservationPagination
-    http_method_names = ['get', 'post', 'patch', 'head', 'options']
+    http_method_names = ['get', 'post', 'patch', 'delete', 'head', 'options']
+
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, StableOrderingFilter]
+    filterset_class = ReservationFilter
+    search_fields = ['vehicle__plate', 'vehicle__brand', 'vehicle__model']
+    ordering_fields = ['start_date', 'end_date', 'total_price', 'created_at']
 
     def get_queryset(self):
         paid = Coalesce(Sum('payments__amount'), Value(Decimal('0')),
@@ -78,3 +86,35 @@ class ReservationViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mixins.
     def history(self, request, pk=None):
         changes = self.get_object().history.select_related('changed_by')
         return Response(StatusChangeSerializer(changes, many=True).data)
+
+    @action(detail=True, methods=['get', 'post'], permission_classes=[ChangePermissions])
+    def payments(self, request, pk=None):
+        reservation = self.get_object()
+        if request.method == 'GET':
+            payments = reservation.payments.select_related('received_by')
+            return Response(PaymentSerializer(payments, many=True).data)
+        data = self.read(PaymentSerializer)
+        services.add_payment(reservation, request.user, data['amount'], data['method'])
+        response = self.respond(reservation)
+        response.status_code = status.HTTP_201_CREATED
+        return response
+
+    @action(detail=True, methods=['delete'], url_path=r'payments/(?P<payment_id>\d+)')
+    def delete_payment(self, request, pk=None, payment_id=None):
+        payment = get_object_or_404(self.get_object().payments, pk=payment_id)
+        payment.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @action(detail=True, methods=['get', 'post'], permission_classes=[ChangePermissions])
+    def notes(self, request, pk=None):
+        reservation = self.get_object()
+        if request.method == 'GET':
+            return Response(NoteSerializer(reservation.notes.select_related('author'), many=True).data)
+        data = self.read(NoteSerializer)
+        note = reservation.notes.create(author=request.user, text=data['text'])
+        return Response(NoteSerializer(note).data, status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=['delete'], url_path=r'notes/(?P<note_id>\d+)')
+    def delete_note(self, request, pk=None, note_id=None):
+        get_object_or_404(self.get_object().notes, pk=note_id).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)

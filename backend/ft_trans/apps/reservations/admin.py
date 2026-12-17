@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Payment, Reservation, StatusChange
+from .models import Note, Payment, Reservation, StatusChange
 
 
 class PaymentInline(admin.TabularInline):
@@ -19,9 +19,15 @@ class StatusChangeInline(admin.TabularInline):
         return False
 
 
+class NoteInline(admin.TabularInline):
+    model = Note
+    extra = 0
+    readonly_fields = ['author', 'created_at']
+
+
 @admin.register(Reservation)
 class ReservationAdmin(admin.ModelAdmin):
     list_display = ['id', 'vehicle', 'start_date', 'end_date', 'total_price', 'status']
     list_filter = ['status']
     search_fields = ['vehicle__plate']
-    inlines = [PaymentInline, StatusChangeInline]
+    inlines = [PaymentInline, NoteInline, StatusChangeInline]

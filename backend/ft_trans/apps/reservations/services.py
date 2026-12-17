@@ -1,11 +1,12 @@
 from django.db import transaction
+from django.db.models import Sum
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from apps.vehicles.models import Vehicle
 from config.exceptions import Conflict
 
-from .models import Reservation, StatusChange
+from .models import Payment, Reservation, StatusChange
 
 Status = Reservation.Status
 
@@ -113,3 +114,15 @@ def return_car(reservation, user, end_mileage):
 def cancel(reservation, user, reason):
     with transaction.atomic():
         return _move(_lock(reservation, 'cancel'), 'cancel', user, reason)
+
+
+def add_payment(reservation, user, amount, method):
+    with transaction.atomic():
+        reservation = Reservation.objects.select_for_update().get(pk=reservation.pk)
+        if reservation.status == Status.CANCELLED:
+            raise Conflict('A cancelled reservation cannot receive payments.')
+        paid = reservation.payments.aggregate(total=Sum('amount'))['total'] or 0
+        left = reservation.total_price - paid
+        if amount > left:
+            raise ValidationError({'amount': f'Only {left} is left to pay.'})
+        return Payment.objects.create(reservation=reservation, amount=amount, method=method, received_by=user)

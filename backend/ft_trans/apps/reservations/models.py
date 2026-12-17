@@ -67,8 +67,14 @@ class Reservation(models.Model):
 
 
 class Payment(models.Model):
+    class Method(models.TextChoices):
+        CASH = 'cash', 'Cash'
+        CARD = 'card', 'Card'
+        TRANSFER = 'transfer', 'Transfer'
+
     reservation = models.ForeignKey(Reservation, on_delete=models.PROTECT, related_name='payments')
     amount = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal('0.01'))])
+    method = models.CharField(max_length=20, choices=Method.choices)
     received_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='+'
     )
@@ -96,3 +102,18 @@ class StatusChange(models.Model):
 
     def __str__(self):
         return f'#{self.reservation_id}: {self.from_status or "-"} -> {self.to_status}'
+
+
+class Note(models.Model):
+    reservation = models.ForeignKey(Reservation, on_delete=models.CASCADE, related_name='notes')
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='+'
+    )
+    text = models.TextField(max_length=2000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at', 'id']
+
+    def __str__(self):
+        return f'Note #{self.pk} on reservation #{self.reservation_id}'

@@ -3,7 +3,7 @@ from rest_framework import serializers
 
 from apps.vehicles.models import Vehicle
 
-from .models import Reservation, StatusChange
+from .models import Note, Payment, Reservation, StatusChange
 from .services import allowed_actions
 
 
@@ -92,3 +92,27 @@ class ReturnSerializer(serializers.Serializer):
 
 class CancelSerializer(serializers.Serializer):
     reason = serializers.CharField(max_length=255)
+
+
+class PaymentSerializer(serializers.ModelSerializer):
+    received_by = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Payment
+        fields = ['id', 'amount', 'method', 'received_by', 'paid_at']
+        read_only_fields = ['paid_at']
+
+    def get_received_by(self, payment):
+        return payment.received_by.email if payment.received_by else None
+
+
+class NoteSerializer(serializers.ModelSerializer):
+    author = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Note
+        fields = ['id', 'text', 'author', 'created_at']
+        read_only_fields = ['created_at']
+
+    def get_author(self, note):
+        return note.author.email if note.author else None
