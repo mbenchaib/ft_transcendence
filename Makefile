@@ -1,22 +1,17 @@
 .DEFAULT_GOAL := up
 
+COMPOSE := docker compose -p ft_transcendence --env-file .env -f compose.yaml
+
 .PHONY: up down logs status
 
 up:
-	@if [ ! -f .env ]; then \
-		echo "Missing .env. Set DB_PASSWORD, DJANGO_SECRET_KEY, and CSRF_TRUSTED_ORIGINS first." >&2; \
-		exit 1; \
-	fi
-	docker compose build
-	docker compose up -d postgres
-	docker compose run --rm backend python manage.py migrate
-	docker compose up -d
+	bash observability/scripts/deploy-with-logs.sh
 
 down:
-	docker compose down
+	$(COMPOSE) down
 
 logs:
-	docker compose logs -f backend nginx frontend
+	$(COMPOSE) logs -f backend nginx frontend
 
 status:
-	docker compose ps
+	$(COMPOSE) ps -a

@@ -4,7 +4,7 @@ set -euo pipefail
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$PROJECT_ROOT"
 
-CONTAINER="observability-elasticsearch-1"
+CONTAINER="ft_transcendence-elasticsearch-1"
 TEMPLATE_FILE="observability/elasticsearch/crm-logs-v2-template.json"
 TEMPLATE_NAME="crm-logs-v2-template"
 

@@ -3,7 +3,7 @@
 from pathlib import Path
 import subprocess
 
-ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
+ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
 CONTAINERS = {
     "NGINX": "ft_transcendence-nginx-1",
@@ -31,10 +31,10 @@ def get_log_locations(container):
     if driver != "json-file":
         raise RuntimeError(f"Unexpected logging driver: {container}")
 
-    expected_dir = Path("/var/lib/docker/containers") / container_id
+    expected_dir = Path(path).parent
     expected_file = expected_dir / f"{container_id}-json.log"
 
-    if Path(path) != expected_file:
+    if not Path(path).is_absolute() or expected_dir.name != container_id or Path(path) != expected_file:
         raise RuntimeError(f"Unexpected Docker log path: {container}")
 
     return str(expected_file), str(expected_dir)
