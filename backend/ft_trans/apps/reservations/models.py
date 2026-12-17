@@ -29,6 +29,7 @@ class Reservation(models.Model):
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
     start_mileage = models.PositiveIntegerField(null=True, blank=True)
     end_mileage = models.PositiveIntegerField(null=True, blank=True)
+    returned_on = models.DateField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -78,3 +79,20 @@ class Payment(models.Model):
 
     def __str__(self):
         return f'{self.amount} for reservation #{self.reservation_id}'
+
+
+class StatusChange(models.Model):
+    reservation = models.ForeignKey(Reservation, on_delete=models.CASCADE, related_name='history')
+    from_status = models.CharField(max_length=20, choices=Reservation.Status.choices, blank=True)
+    to_status = models.CharField(max_length=20, choices=Reservation.Status.choices)
+    changed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='+'
+    )
+    reason = models.CharField(max_length=255, blank=True)
+    changed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['changed_at', 'id']
+
+    def __str__(self):
+        return f'#{self.reservation_id}: {self.from_status or "-"} -> {self.to_status}'
