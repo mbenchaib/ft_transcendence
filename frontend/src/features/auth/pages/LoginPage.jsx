@@ -1,17 +1,19 @@
+import { Link } from 'react-router'
 import AuthLayout from '../components/AuthLayout'
 import FormInput from '../components/FormInput'
 import SubmitButton from '../components/SubmitButton'
 import Footer from '../components/CardFooter'
 import Intro from '../components/CardIntro'
 import authService from '../services/authService'
+import FormError from '../components/FormError'
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
 
 
 const LoginOptions = ({value, setForm}) => {
 
     const handleRemember = (event) => {
         const {name, checked} = event.target
+        console.log(checked)
         setForm(prevForm => ({...prevForm, [name]: checked}))
     }
 
@@ -29,31 +31,28 @@ const LoginOptions = ({value, setForm}) => {
                 <label className="text-sm text-[#625F57]" htmlFor="remember-me">Remember me</label>
             </div>
 
-            <p className="text-sm text-[#171713] text-semibold">Forgot password?</p>
+            <Link className="text-sm text-[#171713] text-semibold" to="/forgot-password">Forgot password?</Link>
         </div>
     )
 }
 
 const LoginForm = () => {
     const [form, setForm] = useState({email: "", password: "", remember: false})
+    const [errorMessage, setErrorMessage] = useState('')
 
-    const navigate = useNavigate()
-    const [error, setError] = useState('')
-    const [loading, setLoading] = useState(false)
     const handleLogin = async (event) => {
-        event.preventDefault()
-        setError('')
-        setLoading(true)
+        event.preventDefault();
         try {
-            await authService.login({ email: form.email, password: form.password })
-            navigate('/workspace')
-        } catch (err) {
-            setError(err.response?.data?.error || 'Login failed. Try again.')
-        } finally { setLoading(false) }
+            await authService.login({email: form.email, password: form.password, remember: form.remember})
+        } catch(error) {
+            setErrorMessage(error.message)
+        }
     }
-
+        
     return (
         <form className="flex flex-col gap-4" onSubmit={handleLogin}>
+            <FormError message={errorMessage} />
+            
             <FormInput
                 value={form.email}
                 setForm={setForm}
@@ -72,16 +71,15 @@ const LoginForm = () => {
                 type="password"
                 id="password"
                 name="password"
-                placeholder="Enter you password"
-                minLength={8}
+                placeholder="Enter your password"
+                minLength={15}
                 maxLength={64}
                 required
             />
 
             <LoginOptions value={form.remember} setForm={setForm}  />
 
-            {error && <p role="alert" className="text-red-700 text-sm">{error}</p>}
-            <SubmitButton label={loading ? "Signing in..." : "Enter Workspace"} />
+            <SubmitButton label="Enter Workspace" />
         </form>
     )
 }

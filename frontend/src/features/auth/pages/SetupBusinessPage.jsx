@@ -4,8 +4,8 @@ import SubmitButton from '../components/SubmitButton'
 import Footer from '../components/CardFooter'
 import Intro from '../components/CardIntro'
 import authService from '../services/authService'
+import FormError from '../components/FormError'
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
 
 const SetupForm = () => {
     const initialState = {
@@ -16,14 +16,10 @@ const SetupForm = () => {
     }
 
     const [form, setForm] = useState(initialState)
+    const [errorMessage, setErrorMessage] = useState('')
 
-    const navigate = useNavigate()
-    const [error, setError] = useState('')
-    const [loading, setLoading] = useState(false)
     const handleSetup = async (event) => {
         event.preventDefault()
-        setError('')
-        setLoading(true)
         try {
             await authService.signUp({
                 first_name: form.firstName,
@@ -31,14 +27,15 @@ const SetupForm = () => {
                 email: form.email,
                 password: form.password
             })
-            navigate('/login')
-        } catch (err) {
-            setError(err.response?.data?.error || 'Registration failed. Try again.')
-        } finally { setLoading(false) }
+        } catch(error) {
+            setErrorMessage(error.message)
+        }
     }
 
     return (
         <form className="flex flex-col gap-4" onSubmit={handleSetup}>
+            <FormError message={errorMessage} />
+
             <FormInput
                 value={form.firstName}
                 setForm={setForm}
@@ -79,14 +76,13 @@ const SetupForm = () => {
                 type="password"
                 id="password"
                 name="password"
-                placeholder="Enter you password"
-                minLength={8}
+                placeholder="Enter your password"
+                minLength={15}
                 maxLength={64}
                 required
             />
 
-            {error && <p role="alert" className="text-red-700 text-sm">{error}</p>}
-            <SubmitButton label={loading ? "Creating..." : "Create my Workspace"} />
+            <SubmitButton label="Create my Workspace" />
         </form>
     )
 }

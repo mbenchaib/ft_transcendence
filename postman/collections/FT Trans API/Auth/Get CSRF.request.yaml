@@ -1,0 +1,11 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/api/auth/csrf'
+order: 1000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const token = pm.cookies.get('csrftoken');
+      if (token) { pm.collectionVariables.set('csrf_token', token); }
+      pm.test('Status is 200', () => pm.response.to.have.status(200));

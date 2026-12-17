@@ -1,0 +1,19 @@
+$kind: http-request
+method: POST
+url: "{{base_url}}/api/auth/login"
+headers:
+  X-CSRFToken: "{{csrf_token}}"
+order: 3000
+body:
+  type: json
+  content: |-
+    {
+      "email": "adfd@gmail.net",
+      "password": "StrongPass123"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      const token = pm.cookies.get('csrftoken');
+      if (token) { pm.collectionVariables.set('csrf_token', token); }
+    language: text/javascript
