@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DevOps Learning Guide | FT Transcendence</title>
+  <style>
+    :root {
+      --ink: #1d2927;
+      --muted: #53625f;
+      --paper: #ffffff;
+      --wash: #f0f5f2;
+      --line: #cbd7d1;
+      --green: #176b59;
+      --green-dark: #123b35;
+      --lime: #d3ef9b;
+      --orange: #e87945;
+      --code: #172321;
+    }
+    * { box-sizing: border-box; }
+    @page { size: A4; margin: 17mm 16mm 18mm; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font: 10pt/1.48 Arial, Helvetica, sans-serif;
+    }
+    h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; line-height: 1.12; }
+    h1 { margin: 0 0 12pt; font-size: 32pt; }
+    h2 { margin: 0 0 12pt; font-size: 22pt; color: var(--green-dark); }
+    h3 { margin: 17pt 0 6pt; font-size: 14pt; color: var(--green); }
+    p { margin: 0 0 8pt; }
+    ul, ol { margin: 5pt 0 10pt; padding-left: 19pt; }
+    li { margin: 0 0 4pt; }
+    code, pre { font-family: "DejaVu Sans Mono", Consolas, monospace; }
+    code { font-size: 8.5pt; color: #145947; }
+    pre {
+      margin: 8pt 0 11pt;
+      padding: 10pt 12pt;
+      color: #eef7f1;
+      background: var(--code);
+      border-left: 3pt solid var(--orange);
+      border-radius: 3pt;
+      font-size: 8.2pt;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .cover {
+      min-height: 250mm;
+      margin: -17mm -16mm -18mm;
+      padding: 25mm 20mm 20mm;
+      color: #f5faf5;
+      background: var(--green-dark);
+      position: relative;
+      page-break-after: always;
+    }
+    .cover:after {
+      content: "DEVOPS FIELD GUIDE  /  01";
+      position: absolute;
+      bottom: 14mm;
+      left: 20mm;
+      color: var(--lime);
+      font-size: 8pt;
+      letter-spacing: 1.4pt;
+    }
+    .cover .eyebrow, .eyebrow {
+      color: var(--orange);
+      font-size: 8pt;
+      font-weight: bold;
+      letter-spacing: 1.4pt;
+      text-transform: uppercase;
+    }
+    .cover h1 { max-width: 150mm; margin-top: 37mm; color: #fff; font-size: 39pt; }
+    .cover .subtitle { max-width: 130mm; color: #d5e5dc; font-size: 15pt; line-height: 1.4; }
+    .cover .rule { width: 35mm; height: 3pt; margin: 17mm 0 10mm; background: var(--orange); }
+    .cover .summary {
+      max-width: 138mm;
+      margin-top: 22mm;
+      padding: 12pt 15pt;
+      color: var(--ink);
+      background: var(--lime);
+      border-radius: 3pt;
+      font-size: 10pt;
+    }
+    .cover .summary strong { display: block; margin-bottom: 4pt; }
+    .chapter { page-break-before: always; }
+    .chapter:first-of-type { page-break-before: auto; }
+    .chapter-head { margin-bottom: 14pt; padding-bottom: 8pt; border-bottom: 1pt solid var(--line); }
+    .kicker { margin-bottom: 6pt; color: var(--orange); font-size: 8pt; font-weight: bold; letter-spacing: 1.1pt; text-transform: uppercase; }
+    .lead { color: var(--muted); font-size: 12pt; line-height: 1.42; }
+    .callout {
+      margin: 10pt 0 12pt;
+      padding: 10pt 12pt;
+      background: var(--wash);
+      border-left: 3pt solid var(--green);
+      break-inside: avoid;
+    }
+    .warning { border-left-color: var(--orange); }
+    .flow {
+      margin: 12pt 0;
+      padding: 12pt;
+      background: var(--wash);
+      border: 1pt solid var(--line);
+      border-radius: 3pt;
+      font-weight: bold;
+      text-align: center;
+      line-height: 1.9;
+    }
+    .flow span { display: inline-block; margin: 2pt 3pt; padding: 3pt 6pt; background: white; border: 1pt solid var(--line); border-radius: 2pt; }
+    table { width: 100%; margin: 8pt 0 13pt; border-collapse: collapse; font-size: 9pt; }
+    th { padding: 6pt 7pt; color: white; background: var(--green-dark); text-align: left; }
+    td { padding: 6pt 7pt; border-bottom: 1pt solid var(--line); vertical-align: top; }
+    tr { break-inside: avoid; }
+    .term { width: 27%; color: var(--green-dark); font-weight: bold; }
+    .small { color: var(--muted); font-size: 8.5pt; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12pt; }
+    .card { padding: 9pt 10pt; background: var(--wash); border-top: 2pt solid var(--green); break-inside: avoid; }
+    .card h3 { margin-top: 0; }
+    .pill { display: inline-block; padding: 2pt 5pt; color: var(--green-dark); background: var(--lime); border-radius: 2pt; font-size: 8pt; font-weight: bold; }
+    .page-note { margin-top: 15pt; padding-top: 6pt; border-top: 1pt solid var(--line); color: var(--muted); font-size: 8pt; }
+    .no-break { break-inside: avoid; }
+    @media screen {
+      body { max-width: 900px; margin: 28px auto; padding: 0 28px; }
+      .cover { min-height: 900px; margin: 0; padding: 70px 58px; }
+      .cover h1 { margin-top: 120px; }
+      .cover:after { left: 58px; bottom: 35px; }
+      .chapter { padding: 26px 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="cover">
+    <div class="eyebrow">A practical learning document</div>
+    <h1>DevOps, explained by running a real stack</h1>
+    <p class="subtitle">What DevOps does, what the common terms mean, and how the ideas show up in the FT Transcendence project.</p>
+    <div class="rule"></div>
+    <p>Beginner field guide for developers learning to build, release, operate, and improve software systems.</p>
+    <div class="summary"><strong>The central idea</strong>DevOps makes the path from a code change to a reliable service repeatable, observable, secure, and shared between development and operations.</div>
+  </header>
+
+  <section class="chapter">
+    <div class="chapter-head"><div class="kicker">01 / The role</div><h2>What does DevOps do?</h2></div>
+    <p class="lead">DevOps is a way of working that connects software development (Dev) with IT operations (Ops). The goal is not simply to deploy faster. The goal is to deliver useful changes safely and keep the service dependable after release.</p>
+    <h3>The work across a change</h3>
+    <div class="flow"><span>Plan</span> -> <span>Code</span> -> <span>Build</span> -> <span>Test</span> -> <span>Release</span> -> <span>Deploy</span> -> <span>Operate</span> -> <span>Observe</span> -> <span>Improve</span></div>
+    <p>A DevOps engineer helps make these steps reliable. In one team that may mean maintaining deployment pipelines and cloud infrastructure; in another it may mean Docker, monitoring, on-call support, security automation, and helping developers make services easier to run.</p>
+    <h3>Typical responsibilities</h3>
+    <ul>
+      <li><strong>Automate repeatable work:</strong> build, test, deploy, database migration, certificate setup, and routine checks.</li>
+      <li><strong>Manage environments:</strong> make development, test, and production environments predictable and documented.</li>
+      <li><strong>Operate services:</strong> check health, investigate failures, manage capacity, backups, upgrades, and recovery.</li>
+      <li><strong>Improve observability:</strong> collect metrics and logs, build dashboards, and create useful alerts.</li>
+      <li><strong>Reduce risk:</strong> manage secrets, permissions, network boundaries, TLS, patching, and change procedures.</li>
+      <li><strong>Share ownership:</strong> work with developers so operational needs are considered while software is designed.</li>
+    </ul>
+    <div class="callout"><strong>Not a tool and not a gatekeeper.</strong> Docker, Kubernetes, Jenkins, and cloud platforms are tools. DevOps is the engineering practice and team culture around delivering and operating software. A DevOps engineer should enable teams, not become the only person allowed to ship.</div>
+    <h3>DevOps and related terms</h3>
+    <table><tr><th>Term</th><th>Meaning</th></tr>
+      <tr><td class="term">Platform engineering</td><td>Builds shared internal platforms and paved paths so teams can deploy and operate services consistently.</td></tr>
+      <tr><td class="term">SRE</td><td>Site Reliability Engineering applies software engineering and measurable reliability goals to operations. It often overlaps with DevOps.</td></tr>
+      <tr><td class="term">CI/CD</td><td>Continuous Integration checks changes frequently; Continuous Delivery keeps changes ready to release; Continuous Deployment releases every qualifying change automatically.</td></tr>
+      <tr><td class="term">Infrastructure as Code</td><td>Describes infrastructure in version-controlled files so it can be reviewed, repeated, and changed safely.</td></tr>
+    </table>
+    <p class="page-note">A useful measure is not “how many tools do we use?” but “can the team change the service safely, understand it when it fails, and recover it?”</p>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-head"><div class="kicker">02 / This project</div><h2>Understand the service map</h2></div>
+    <p class="lead">This repository runs a React frontend, Django API, PostgreSQL database, and Nginx entry point. The observability stack adds metrics with Prometheus/Grafana and logs with the Elastic stack.</p>
+    <h3>Request path</h3>
+    <div class="flow"><span>Browser</span> -> <span>Nginx</span> -> <span>React frontend</span><br><span>Nginx</span> -> <span>Django backend</span> -> <span>PostgreSQL</span></div>
+    <h3>Metrics path</h3>
+    <div class="flow"><span>Prometheus</span> -> <span>Blackbox Exporter</span> -> <span>HTTPS /api/health/</span><br><span>Grafana</span> -> <span>Prometheus</span> -> <span>Health dashboard</span></div>
+    <h3>Log path</h3>
+    <div class="flow"><span>Docker log files</span> -> <span>Filebeat</span> -> <span>Logstash</span> -> <span>Elasticsearch</span> -> <span>Kibana</span></div>
+    <table><tr><th>Service</th><th>Job in this project</th><th>Important detail</th></tr>
+      <tr><td class="term">Nginx</td><td>Reverse proxy and public entry point for the app.</td><td>Maps host HTTP/HTTPS ports to the container; routes requests to frontend or backend.</td></tr>
+      <tr><td class="term">Frontend</td><td>Serves the React application.</td><td>Reachable through Nginx, not published as a separate host port.</td></tr>
+      <tr><td class="term">Backend</td><td>Django API and application logic.</td><td>Connects to PostgreSQL on the private backend network.</td></tr>
+      <tr><td class="term">PostgreSQL</td><td>Relational database for application records.</td><td>Data is persisted in the named volume <code>postgres_data</code>.</td></tr>
+      <tr><td class="term">Prometheus</td><td>Scrapes and stores time-series metrics.</td><td>Currently scrapes itself and probes the app health URL through Blackbox.</td></tr>
+      <tr><td class="term">Blackbox Exporter</td><td>Checks an endpoint from the outside and reports results as metrics.</td><td>Uses HTTPS and the configured local CA certificate for the app probe.</td></tr>
+      <tr><td class="term">Grafana</td><td>Queries Prometheus and displays dashboards.</td><td>The CRM Health Overview is provisioned from files in <code>observability/grafana/</code>.</td></tr>
+      <tr><td class="term">Filebeat / Logstash</td><td>Collects, parses, and forwards container logs.</td><td>Filebeat reads Nginx/backend Docker logs; Logstash enriches and forwards them.</td></tr>
+      <tr><td class="term">Elasticsearch / Kibana</td><td>Stores/searches logs / provides the log exploration UI.</td><td>Elasticsearch is secured with TLS and authentication in the Compose setup.</td></tr>
+    </table>
+    <div class="callout"><strong>Ports are not the same as service names.</strong> A host port lets a browser on your computer connect. Containers on a Compose network usually talk to each other using service DNS names, such as <code>postgres:5432</code> or <code>prometheus:9090</code>.</div>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-head"><div class="kicker">03 / Core vocabulary</div><h2>Containers, networks, and data</h2></div>
+    <table><tr><th>Term</th><th>Definition in plain language</th></tr>
+      <tr><td class="term">Container</td><td>A running, isolated process packaged with the files and libraries it needs. It is not a full virtual machine.</td></tr>
+      <tr><td class="term">Image</td><td>The read-only template used to create containers. A Dockerfile describes how to build an image.</td></tr>
+      <tr><td class="term">Docker Compose</td><td>A YAML-based tool for defining and running multiple related containers, networks, and volumes as one application.</td></tr>
+      <tr><td class="term">Service</td><td>A named workload in Compose, such as <code>backend</code>. Compose can create, replace, and scale its containers.</td></tr>
+      <tr><td class="term">Environment variable</td><td>A setting supplied to a process at runtime, such as a database name or secret. Keep real secrets out of Git.</td></tr>
+      <tr><td class="term">Port mapping</td><td>A connection from a host port to a container port, for example <code>127.0.0.1:3000:3000</code>.</td></tr>
+      <tr><td class="term">Expose</td><td>Documents or makes a container port available to other containers; it does not necessarily publish it on the host.</td></tr>
+      <tr><td class="term">Network</td><td>A private virtual network that lets selected containers communicate. Network membership is also a security boundary.</td></tr>
+      <tr><td class="term">Volume</td><td>Persistent storage managed by Docker. It survives container replacement and usually survives <code>docker compose down</code>.</td></tr>
+      <tr><td class="term">Bind mount</td><td>A host file or directory mounted into a container. Useful for configuration; a read-only mount prevents container edits.</td></tr>
+      <tr><td class="term">Health check</td><td>A command that tests whether a service is ready or functioning. “Container is running” does not always mean “application is healthy.”</td></tr>
+      <tr><td class="term">Dependency</td><td>A startup relationship between services. Compose can wait for a dependency's health check before starting another service.</td></tr>
+      <tr><td class="term">Restart policy</td><td>A rule such as <code>unless-stopped</code> that asks Docker to restart a container after it exits.</td></tr>
+      <tr><td class="term">Database migration</td><td>A versioned change to database structure or data, applied in order as the application evolves.</td></tr>
+      <tr><td class="term">Reverse proxy</td><td>A server that accepts client requests and forwards them to an internal service; here, Nginx is the entry point.</td></tr>
+      <tr><td class="term">TLS certificate</td><td>A digital identity used to authenticate a server and negotiate encrypted connections. A CA signs certificates that clients choose to trust.</td></tr>
+      <tr><td class="term">Secret</td><td>Sensitive data such as a password, token, or private key. Restrict access, avoid committing it, and rotate it if exposed.</td></tr>
+    </table>
+    <div class="callout warning"><strong>Data warning:</strong> <code>docker compose down</code> stops and removes containers but keeps named volumes. <code>docker compose down -v</code> also removes named volumes and can permanently delete the database and observability data.</div>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-head"><div class="kicker">04 / Observability</div><h2>Metrics, logs, traces, and alerts</h2></div>
+    <p class="lead">Observability is the ability to infer what a system is doing from the information it emits. The three common signals answer different questions.</p>
+    <table><tr><th>Signal</th><th>Best question</th><th>Example</th></tr>
+      <tr><td class="term">Metrics</td><td>How much? How often? Is it getting worse?</td><td>Request count, error rate, response time, memory use.</td></tr>
+      <tr><td class="term">Logs</td><td>What happened in this specific event?</td><td>A request returned HTTP 500 with a timestamp and service name.</td></tr>
+      <tr><td class="term">Traces</td><td>Where did one request spend time across services?</td><td>A trace follows a browser request through Nginx, Django, and a database query.</td></tr>
+    </table>
+    <h3>Metrics terms</h3>
+    <ul>
+      <li><strong>Time series:</strong> one metric's values over time, usually identified by its name and labels.</li>
+      <li><strong>Scrape:</strong> Prometheus periodically asks a target for its current metrics.</li>
+      <li><strong>Exporter:</strong> a service that exposes metrics about something Prometheus cannot scrape directly.</li>
+      <li><strong>Label:</strong> a key/value dimension on a metric, such as <code>job="crm_health"</code> or an endpoint name.</li>
+      <li><strong>Dashboard:</strong> a set of charts and status panels arranged to answer operational questions.</li>
+      <li><strong>Alert:</strong> a rule that notifies someone when a meaningful condition persists. A dashboard alone does not page anyone.</li>
+    </ul>
+    <h3>What this project's dashboard does and does not show</h3>
+    <p>The health dashboard shows whether Prometheus can reach the application's HTTPS health route, the measured probe latency, and whether Prometheus can scrape itself. Prometheus samples every 15 seconds. Grafana reads those samples and displays them.</p>
+    <p><strong>Current scope:</strong> this is an application reachability check, not a complete infrastructure monitor. The current Prometheus configuration does not scrape host CPU/memory, Docker container resource usage, database performance, or request-level application metrics. No alert rules are configured in the files inspected for this guide.</p>
+    <h3>Log pipeline terms</h3>
+    <p>Filebeat tails Docker JSON log files. Logstash receives events over a TLS-enabled Beats input, adds service names, parses selected Nginx fields, then sends records to Elasticsearch. Kibana lets an operator search and visualize those records.</p>
+    <ul>
+      <li><strong>Structured log:</strong> an event with named fields, rather than one unstructured sentence.</li>
+      <li><strong>Index:</strong> a searchable Elasticsearch collection. This project writes daily indices beginning with <code>crm-logs-v2-</code>.</li>
+      <li><strong>Retention:</strong> how long operational data remains searchable before deletion or rollover.</li>
+      <li><strong>Archive/snapshot:</strong> a backup copy of Elasticsearch data intended for recovery or longer-term storage.</li>
+    </ul>
+    <div class="callout"><strong>Do not log secrets.</strong> Logs often have broader readership and longer retention than application memory. Avoid passwords, access tokens, session cookies, and unnecessary personal data.</div>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-head"><div class="kicker">05 / Deployment</div><h2>How a release becomes a running service</h2></div>
+    <ol>
+      <li><strong>Configure:</strong> create a local <code>.env</code> from <code>.env.example</code>; replace every <code>CHANGE_ME</code> placeholder with strong, unique values.</li>
+      <li><strong>Validate:</strong> Compose parses the configuration and checks required settings before deployment.</li>
+      <li><strong>Prepare TLS:</strong> the deployment script generates or validates local Nginx and Logstash certificates.</li>
+      <li><strong>Build:</strong> Docker builds backend and frontend images from their Dockerfiles.</li>
+      <li><strong>Prepare the database:</strong> PostgreSQL starts, then Django migrations update the schema.</li>
+      <li><strong>Start application services:</strong> backend, frontend, and Nginx start with health/dependency checks.</li>
+      <li><strong>Start observability:</strong> log paths are refreshed, Elasticsearch is started and configured, and the complete Compose stack is brought up.</li>
+      <li><strong>Verify:</strong> inspect service status, health endpoint, Grafana metrics, and Kibana logs.</li>
+    </ol>
+    <p>The project runs this sequence with <code>make up</code>, which calls <code>observability/scripts/deploy-with-logs.sh</code>. That is useful local deployment automation; it is not by itself a complete CI/CD pipeline. A production pipeline would normally also run tests, scan dependencies and images, publish versioned artifacts, deploy to a controlled environment, verify rollout health, and provide a rollback strategy.</p>
+    <h3>Useful commands</h3>
+    <pre># Start/build the project using its deployment script
+make up
+
+# See service state and health
+make status
+
+# Follow application logs
+make logs
+
+# Follow logs for an individual service
+docker compose --env-file .env -f compose.yaml logs -f --tail=100 backend
+
+# Check that the combined Compose configuration is valid
+docker compose --env-file .env -f compose.yaml config --quiet
+
+# Check the HTTPS health route (local certificate may be self-signed)
+curl -k https://localhost:8443/api/health/
+
+# Stop containers; named volumes remain
+docker compose --env-file .env -f compose.yaml down</pre>
+    <div class="callout"><strong>Configuration detail:</strong> the application HTTP host port is controlled by <code>APP_PORT</code> in <code>.env</code>; the example file sets it to 8080. HTTPS is mapped to host port 8443. Prometheus, Grafana, and Kibana publish their UI ports only on <code>127.0.0.1</code> in the current Compose files.</div>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-head"><div class="kicker">06 / Operating safely</div><h2>Debugging and reliability habits</h2></div>
+    <h3>A calm first response to an incident</h3>
+    <ol>
+      <li><strong>Define impact:</strong> what is broken, for whom, and since when? Separate confirmed facts from guesses.</li>
+      <li><strong>Check service state:</strong> use <code>make status</code>; find unhealthy, exited, or restarting containers.</li>
+      <li><strong>Inspect the affected logs:</strong> use <code>docker compose logs --tail=100 SERVICE</code>; check the service and its immediate dependency.</li>
+      <li><strong>Test the path:</strong> check the public URL and backend health route. Determine whether failure is in the browser, proxy, app, or database.</li>
+      <li><strong>Make one reversible change:</strong> avoid changing several services at once; preserve logs and error details.</li>
+      <li><strong>Verify recovery:</strong> repeat the original failing check and confirm the user-facing symptom is gone.</li>
+      <li><strong>Learn:</strong> document cause, impact, resolution, and a follow-up that reduces the chance or impact of recurrence.</li>
+    </ol>
+    <h3>Reliability vocabulary</h3>
+    <table><tr><th>Term</th><th>Definition</th></tr>
+      <tr><td class="term">SLI</td><td>Service Level Indicator: a measured reliability signal, such as successful requests divided by total requests.</td></tr>
+      <tr><td class="term">SLO</td><td>Service Level Objective: a target for an SLI over a time window.</td></tr>
+      <tr><td class="term">SLA</td><td>Service Level Agreement: a commitment to customers, sometimes with contractual consequences.</td></tr>
+      <tr><td class="term">Incident</td><td>An unplanned event that degrades service or threatens data, security, or availability.</td></tr>
+      <tr><td class="term">Rollback</td><td>Return to a known-good application version or configuration when a release causes harm.</td></tr>
+      <tr><td class="term">Recovery Time Objective</td><td>How quickly the service should be restored after an outage.</td></tr>
+      <tr><td class="term">Recovery Point Objective</td><td>How much recent data the organization can tolerate losing after a failure.</td></tr>
+    </table>
+    <h3>Security foundations</h3>
+    <ul>
+      <li>Use unique strong credentials; do not commit <code>.env</code>, private keys, or production secrets.</li>
+      <li>Expose only the network ports users need. Keep databases and internal services private.</li>
+      <li>Use TLS for network connections and validate certificates; encryption without identity verification is incomplete protection.</li>
+      <li>Back up persistent data and periodically test restore procedures. A volume is persistence, not a backup.</li>
+      <li>Keep images and dependencies patched; use least privilege and review what each container can access.</li>
+      <li>Define who can see logs and dashboards, and choose retention rules that match privacy and operational needs.</li>
+    </ul>
+    <div class="callout warning"><strong>Project readiness:</strong> the repository README describes this as an unfinished integration starter and calls out missing production hardening/security review. Local TLS and observability are useful foundations, not proof that the system is production-ready.</div>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-head"><div class="kicker">07 / Explain it</div><h2>A short DevOps explanation</h2></div>
+    <p class="lead">Use this as a starting point when presenting the project. Explain what is present today, then name its limits honestly.</p>
+    <div class="callout">
+      <p>"DevOps is the practice of connecting software development with the work of running software. It uses automation, shared ownership, and feedback to make releases repeatable and services easier to operate. In this project, Docker Compose defines the application and supporting services. Nginx is the entry point; Django serves the API, React serves the frontend, and PostgreSQL stores application data. Prometheus checks the app's HTTPS health endpoint through Blackbox Exporter, and Grafana displays those metrics. Filebeat collects Nginx and backend container logs; Logstash processes them, Elasticsearch stores them, and Kibana is used to search them. The deployment script validates configuration, prepares certificates, builds images, runs database migrations, and starts the stack. The current monitoring is intentionally limited: it checks reachability and latency, not full host/container resources or business-level metrics. Before production, the system needs security review, tested backups and restores, actionable alerts, release/rollback controls, and operational targets."</p>
+    </div>
+    <h3>Questions a DevOps practitioner asks</h3>
+    <ul>
+      <li>Can a new teammate reproduce the environment from documented steps?</li>
+      <li>Can we detect a failure before users report it?</li>
+      <li>Can we find the relevant logs without exposing secrets or personal data?</li>
+      <li>Can we deploy a change safely and roll it back if it fails?</li>
+      <li>Can we restore the database and prove the restore works?</li>
+      <li>Are we measuring a user-relevant reliability target, or only whether a process is running?</li>
+    </ul>
+    <h3>Learning path for this repository</h3>
+    <ol>
+      <li>Read <code>compose.yaml</code> and identify ports, networks, health checks, and volumes.</li>
+      <li>Trace one browser request through Nginx to frontend/backend and then PostgreSQL.</li>
+      <li>Open Prometheus targets and identify the <code>crm_health</code> scrape; compare it with the Grafana dashboard.</li>
+      <li>Follow one log event from Docker through Filebeat and Logstash into Kibana.</li>
+      <li>Practice a safe restart and diagnosis; understand exactly what <code>down</code> and <code>down -v</code> would remove.</li>
+      <li>Propose one improvement, such as an alert for sustained health-check failure or a tested database restore procedure.</li>
+    </ol>
+    <h3>Quick reference</h3>
+    <p><span class="pill">Build</span> create an image &nbsp; <span class="pill">Deploy</span> run a version in an environment &nbsp; <span class="pill">Observe</span> inspect metrics/logs/traces &nbsp; <span class="pill">Recover</span> restore service and data &nbsp; <span class="pill">Improve</span> remove repeat failure causes</p>
+    <p class="page-note">Project-specific details in this guide are based on the repository's Compose files, deployment script, Prometheus configuration, Grafana provisioning, and README as of December 2026. Re-check the files when the stack changes.</p>
+  </section>
+</body>
+</html>
