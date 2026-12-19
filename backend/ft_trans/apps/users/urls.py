@@ -1,5 +1,5 @@
 from django.urls import path, include
-from . import employees, views, tokens
+from . import employees, owner, views, tokens
 
 urlpatterns = [
     path('csrf', views.get_csrf, name='get_csrf'),
@@ -9,4 +9,6 @@ urlpatterns = [
     path('password/reset/', tokens.pass_reset, name='pass_reset'),
     path('password/reset/confirm/', tokens.rest_confirm, name='rest_confirm'),
     path('employees/', employees.EmployeesView.as_view(), name='EmployeesView'),
+    path('employees/<int:employee_id>/', employees.EmployeeDetailView.as_view(), name='EmployeeDetailView'),
+    path('account/', owner.OwnerAccountView.as_view(), name='owner-account'),
 ]

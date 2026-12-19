@@ -1,0 +1,33 @@
+employees:
+    - search:
+        - by name or email
+    - filter:
+        - active or inactive
+
+Customers:
+    - search:
+        - name, email, number, CIN, driver licence
+
+Vehicles:
+    - search:
+        - brand, licence plate.
+    - filter:
+        - seats_min
+        - year_min
+        - year_max
+        - status {available, reserved, inactive}.
+
+Reservation:
+    - search:
+        - by car
+    - filter:
+        - pending
+        - reserved
+        - completed
+        - cancelled
+
+Complaints:
+    - search:
+        - name, email, number, CIN, driver licence
+    -filter:
+        - status > open,  closed

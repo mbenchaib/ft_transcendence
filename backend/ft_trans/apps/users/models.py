@@ -10,10 +10,10 @@ class UserManager(BaseUserManager):
 
 
 class User(AbstractUser):
-
     username = models.CharField(max_length=150, unique=True, null=True, blank=True)
 
     email = models.EmailField(unique=True)
+    photo = models.ImageField(upload_to="users/", null=True, blank=True)
     boss = models.ForeignKey('self', on_delete=models.CASCADE, null=True, blank=True, related_name='workers')
     # no role = no access to the crm endpoints until an admin gives one
     role = models.ForeignKey('company.Role', on_delete=models.RESTRICT, null=True, blank=True, related_name='users')

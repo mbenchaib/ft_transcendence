@@ -1,40 +1,65 @@
-from .imports import *
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import filters, status
+from rest_framework.authentication import SessionAuthentication
+from rest_framework.permissions import IsAuthenticated, IsAdminUser
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from .filters import UserFilter
+from .models import User
+from .serializers import EmployeeUpdateSerializer, UserSerializer
+
 
 class EmployeesView(APIView):
-    
     authentication_classes = [SessionAuthentication]
-
-    def get_permissions(self):
-        if self.request.method in ['POST', 'GET']:
-            return [IsAuthenticated(), IsAdminUser()]
-
-        return [IsAuthenticated()]
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    filterset_class = UserFilter
+    search_fields = ["first_name", "last_name", "email", "username"]
+    permission_classes = [IsAuthenticated, IsAdminUser]
 
     def get(self, request):
-        workers = request.user.workers.all()
-        data = [
-            {
-                "id": worker.id,
-                "first_name": worker.first_name,
-                "boss": worker.boss.first_name,
-                "status": worker.is_active,
-            }
-            for worker in workers
-        ]
-        return Response({"workers": data})
+        workers = User.objects.filter(boss=request.user)
+
+        for backend in self.filter_backends:
+            workers = backend().filter_queryset(request, workers, self)
+
+        serializer = UserSerializer(workers, many=True)
+        return Response(serializer.data)
 
     def post(self, request):
-        first_name = request.data.get('first_name')
-        last_name = request.data.get('last_name')
-        email = request.data.get('email')
-        password = request.data.get('password')
-        
-        if not email or not password or not first_name or not last_name:
-            return JsonResponse({"error": "All fields are required."}, status=400)
-    
-        try:
-            emp = User.objects.create_user(username=email, email=email, password=password, last_name=last_name, first_name=first_name, boss=request.user)
-        except IntegrityError:
-                return JsonResponse({"error": "Email already registered."}, status=409)
-    
+        serializer = UserSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        emp = serializer.save(boss=request.user)
         return JsonResponse({"message": "User registered successfully.", "user_id": emp.id}, status=201)
+
+
+class EmployeeDetailView(APIView):
+    authentication_classes = [SessionAuthentication]
+    permission_classes = [IsAuthenticated, IsAdminUser]
+
+    def patch(self, request, employee_id):
+        employee = get_object_or_404(User, id=employee_id, boss=request.user)
+        serializer = EmployeeUpdateSerializer(employee, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        employee = serializer.save()
+
+        if "is_active" in request.data:
+            message = (
+                "Employee account activated successfully."
+                if employee.is_active
+                else "Employee account deactivated successfully."
+            )
+        else:
+            message = "Employee information updated successfully."
+
+        return Response({
+            "message": message,
+            **EmployeeUpdateSerializer(employee).data,
+        })
+
+    def delete(self, request, employee_id):
+        employee = get_object_or_404(User, id=employee_id, boss=request.user)
+        employee.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
