@@ -1,4 +1,3 @@
-import { Link } from 'react-router'
 import AuthLayout from '../components/AuthLayout'
 import FormInput from '../components/FormInput'
 import SubmitButton from '../components/SubmitButton'
@@ -7,7 +6,7 @@ import Intro from '../components/CardIntro'
 import authService from '../services/authService'
 import FormError from '../components/FormError'
 import { useState } from 'react'
-
+import { Link, useNavigate } from 'react-router'
 
 const LoginOptions = ({value, setForm}) => {
 
@@ -37,18 +36,23 @@ const LoginOptions = ({value, setForm}) => {
 }
 
 const LoginForm = () => {
+    const navigate = useNavigate()
     const [form, setForm] = useState({email: "", password: "", remember: false})
     const [errorMessage, setErrorMessage] = useState('')
 
     const handleLogin = async (event) => {
-        event.preventDefault();
+        event.preventDefault()
         try {
-            await authService.login({email: form.email, password: form.password, remember: form.remember})
-        } catch(error) {
+            await authService.login({
+                email: form.email,
+                password: form.password,
+                remember: form.remember
+            })
+            navigate('/dashboard', { replace: true })
+        } catch (error) {
             setErrorMessage(error.message)
         }
-    }
-        
+    }        
     return (
         <form className="flex flex-col gap-4" onSubmit={handleLogin}>
             <FormError message={errorMessage} />

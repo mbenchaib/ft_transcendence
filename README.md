@@ -17,6 +17,12 @@ docker compose up -d
 docker compose ps
 curl http://localhost:8080/api/health/
 ```
+Available dashboards
+After successful startup:
+Service	URL
+Application	http://localhost:8081 (unless APP_PORT differs)
+Prometheus	http://localhost:9090
+Grafana	http://localhost:3000
 
 3. Visit http://localhost:8080/setup-business , create an account, then log in at http://localhost:8080/login .
 

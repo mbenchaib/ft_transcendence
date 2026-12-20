@@ -1,4 +1,25 @@
 services:
+  setup-logstash-tls:
+    image: docker.elastic.co/logstash/logstash:${ELK_VERSION}
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        cp /source/logstash.crt /tls/logstash.crt
+        cp /source/logstash.pkcs8.key /tls/logstash.pkcs8.key
+
+        chown 1000:1000 /tls /tls/logstash.crt /tls/logstash.pkcs8.key
+
+        chmod 750 /tls
+        chmod 644 /tls/logstash.crt
+        chmod 600 /tls/logstash.pkcs8.key
+
+        echo "Logstash TLS permissions configured"
+    volumes:
+      - ./tls:/source:ro
+      - logstash_tls:/tls
+    network_mode: none
+    restart: "no"
   setup:
     image: docker.elastic.co/elasticsearch/elasticsearch:${ELK_VERSION:?Set ELK_VERSION}
     user: "0"
@@ -7,6 +28,7 @@ services:
       - /setup/create-certs.sh
     volumes:
       - elasticsearch_certs:/usr/share/elasticsearch/config/certs
+      - elasticsearch_snapshots:/usr/share/elasticsearch/snapshots
       - ./setup/create-certs.sh:/setup/create-certs.sh:ro
     networks:
       - observability_net
@@ -19,6 +41,7 @@ services:
         condition: service_completed_successfully
     environment:
       - node.name=es01
+      - path.repo=/usr/share/elasticsearch/snapshots
       - discovery.type=single-node
       - ELASTIC_PASSWORD=${ELASTIC_PASSWORD:?Set ELASTIC_PASSWORD}
       - ES_JAVA_OPTS=-Xms768m -Xmx768m
@@ -36,6 +59,7 @@ services:
 
     volumes:
       - elasticsearch_data:/usr/share/elasticsearch/data
+      - elasticsearch_snapshots:/usr/share/elasticsearch/snapshots
       - elasticsearch_certs:/usr/share/elasticsearch/config/certs:ro
     networks:
       observability_net:
@@ -60,9 +84,13 @@ services:
     depends_on:
       elasticsearch:
         condition: service_healthy
+      setup-logstash-tls:
+        condition: service_completed_successfully
     environment:
       LS_JAVA_OPTS: "-Xms256m -Xmx256m"
       LOGSTASH_WRITER_PASSWORD: ${LOGSTASH_WRITER_PASSWORD:?Set writer password}
+      XPACK_MONITORING_ENABLED: "false"
+
     command:
       - logstash
       - -f
@@ -73,8 +101,7 @@ services:
     volumes:
       - ./logstash/active/crm-beats.conf:/usr/share/logstash/pipeline/crm-beats.conf:ro
       - ./logstash/certs/ca.crt:/usr/share/logstash/config/certs/ca.crt:ro
-      - ./tls/logstash.crt:/usr/share/logstash/config/tls/logstash.crt:ro
-      - ./tls/logstash.pkcs8.key:/usr/share/logstash/config/tls/logstash.pkcs8.key:ro
+      - logstash_tls:/usr/share/logstash/config/tls:ro
     networks:
       - observability_net
     logging:
@@ -118,12 +145,62 @@ services:
         max-size: "5m"
         max-file: "3"
     restart: unless-stopped
+    
+  setup-kibana:
+    image: docker.elastic.co/elasticsearch/elasticsearch:${ELK_VERSION}
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    environment:
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD:?Set ELASTIC_PASSWORD}
+      KIBANA_PASSWORD: ${KIBANA_PASSWORD:?Set KIBANA_PASSWORD}
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        curl --fail --silent --show-error \
+          --cacert /certs/ca/ca.crt \
+          -u "elastic:$$ELASTIC_PASSWORD" \
+          -X POST \
+          -H "Content-Type: application/json" \
+          https://es01:9200/_security/user/kibana_system/_password \
+          -d "{\"password\":\"$$KIBANA_PASSWORD\"}"
+    volumes:
+      - elasticsearch_certs:/certs:ro
+    networks:
+      - observability_net
+    restart: "no"
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:${ELK_VERSION}
+    depends_on:
+      setup-kibana:
+        condition: service_completed_successfully
+    environment:
+      SERVER_NAME: kibana
+      ELASTICSEARCH_HOSTS: '["https://es01:9200"]'
+      ELASTICSEARCH_USERNAME: kibana_system
+      ELASTICSEARCH_PASSWORD: ${KIBANA_PASSWORD:?Set KIBANA_PASSWORD}
+      ELASTICSEARCH_SSL_CERTIFICATEAUTHORITIES: '["/usr/share/kibana/config/certs/ca/ca.crt"]'
+    ports:
+      - "127.0.0.1:5601:5601"
+    volumes:
+      - elasticsearch_certs:/usr/share/kibana/config/certs:ro
+      - kibana_data:/usr/share/kibana/data
+    networks:
+      - default
+      - observability_net
+    restart: unless-stopped
+
+
 networks:
   observability_net:
     driver: bridge
     internal: true
 
 volumes:
+  elasticsearch_snapshots:
   elasticsearch_data:
   elasticsearch_certs:
   filebeat_data:
+  kibana_data:
+  logstash_tls:

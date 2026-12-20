@@ -35,3 +35,15 @@ postman
 # Build artifacts
 frontend/node_modules/
 frontend/dist/
+
+# Additional environment files
+*.env
+
+# Generated Nginx TLS certificates
+/nginx/certs/
+
+# Generated Logstash TLS certificates
+/observability/tls/*.crt
+
+# Generated Elasticsearch CA
+/observability/logstash/certs/ca.crt

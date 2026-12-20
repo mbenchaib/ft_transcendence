@@ -45,9 +45,11 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.postgres',
 
     #third party apps
     'rest_framework',
+    'drf_spectacular',
     'django_filters',
 
 
@@ -56,6 +58,8 @@ INSTALLED_APPS = [
     'apps.clients',
     'apps.vehicles',
     'apps.reservations',
+    'apps.company',
+    'apps.core',
 ]
 
 MIDDLEWARE = [
@@ -95,20 +99,17 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-if os.environ.get('DB_HOST'):
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.postgresql',
-            'NAME': os.environ.get('DB_NAME', 'ft_transcendence'),
-            'USER': os.environ.get('DB_USER', 'ft_user'),
-            'PASSWORD': os.environ.get('DB_PASSWORD', ''),
-            'HOST': os.environ['DB_HOST'],
-            'PORT': os.environ.get('DB_PORT', '5432'),
-        }
+# postgres only: we use ArrayField and other postgres features
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': os.environ.get('DB_NAME', 'ft_transcendence'),
+        'USER': os.environ.get('DB_USER', 'ft_user'),
+        'PASSWORD': os.environ.get('DB_PASSWORD', ''),
+        'HOST': os.environ.get('DB_HOST', 'localhost'),
+        'PORT': os.environ.get('DB_PORT', '5432'),
     }
-else:
-    # Local development and test fallback only.
-    DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': BASE_DIR / 'db.sqlite3'}}
+}
 
 
 # Password validation
@@ -159,40 +160,82 @@ MAILERS = {
 
 # user model
 AUTH_USER_MODEL = "users.User"
+# ids are big integers, like the migrations (django 6 default)
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# csrf setting 
-CSRF_TRUSTED_ORIGINS = os.environ.get('CSRF_TRUSTED_ORIGINS', 'http://localhost:8080,http://localhost:5173').split(',')
+# CSRF and session security
+
+CSRF_TRUSTED_ORIGINS = os.environ.get(
+    "CSRF_TRUSTED_ORIGINS",
+    "https://localhost:8443,https://127.0.0.1:8443"
+).split(",")
+
 SESSION_COOKIE_HTTPONLY = True
-SESSION_COOKIE_SAMESITE = 'Lax'
-CSRF_COOKIE_SAMESITE = 'Lax'
-SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SESSION_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_SECURE = not DEBUG
 
+CSRF_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SECURE = not DEBUG
+
+SECURE_PROXY_SSL_HEADER = (
+    "HTTP_X_FORWARDED_PROTO",
+    "https"
+)
 APPEND_SLASH = True
-
-REST_FRAMEWORK = {
-    'EXCEPTION_HANDLER': 'config.exceptions.api_exception_handler',
-}
 
 MEDIA_ROOT = os.environ.get('MEDIA_ROOT', BASE_DIR / 'media')
 VEHICLE_DOCUMENT_MAX_SIZE = 4 * 1024 * 1024
 
 # reset password settings
-PASSWORD_RESET_FRONTEND_URL = (
-    "http://localhost:5173/reset-password"
+PASSWORD_RESET_FRONTEND_URL = os.environ.get(
+    "PASSWORD_RESET_FRONTEND_URL",
+    "https://localhost:8443/reset-password"
 )
 
-DEFAULT_FROM_EMAIL = "niggers@example.com"
+
+DEFAULT_FROM_EMAIL = os.environ.get(
+    "DEFAULT_FROM_EMAIL", "crm@example.com"
+)
 
 MAILERS = {
     "default": {
         "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
         "OPTIONS": {
-            "host": "smtp.gmail.com",
-            "port": 587,
+            "host": os.environ.get("SMTP_HOST", "smtp.gmail.com"),
+            "port": int(os.environ.get("SMTP_PORT", "587")),
             "use_tls": True,
-            "username": 'hhtghj790@gmail.com',
-            "password": 'ocpd wujt rvaf mtaj',
+            "username": os.environ.get("SMTP_USERNAME", ""),
+            "password": os.environ.get("SMTP_PASSWORD", ""),
             "timeout": 10,
         },
     },
+}
+
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.SessionAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ],
+    # every error also has "error" with one message; also maps ProtectedError to 409
+    'EXCEPTION_HANDLER': 'config.exceptions.api_exception_handler',
+    # lists answer {"count", "next", "previous", "results"}, ?page=2, ?page_size= up to 100
+    'DEFAULT_PAGINATION_CLASS': 'apps.core.pagination.PageNumberPagination',
+    'PAGE_SIZE': 25,
+    # ?field=value filters, ?search= and ?ordering= on the fields each view declares
+    'DEFAULT_FILTER_BACKENDS': [
+        'django_filters.rest_framework.DjangoFilterBackend',
+        'apps.core.filters.DescribedSearchFilter',
+        'apps.core.filters.DeclaredOrderingFilter',
+    ],
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+}
+
+# api docs at /api/docs
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'Car Rental CRM API',
+    'VERSION': '0.1.0',
+    'SERVE_INCLUDE_SCHEMA': False,
 }
