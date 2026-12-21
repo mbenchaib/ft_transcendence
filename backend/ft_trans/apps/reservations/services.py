@@ -11,10 +11,9 @@ from .models import Payment, Reservation, StatusChange
 Status = Reservation.Status
 
 TRANSITIONS = {
-    'confirm': ([Status.PENDING], Status.CONFIRMED, 'confirmed'),
-    'start': ([Status.CONFIRMED], Status.ONGOING, 'started'),
+    'start': (Status.ONGOING, 'started'),
     'return': ([Status.ONGOING], Status.COMPLETED, 'returned'),
-    'cancel': ([Status.PENDING, Status.CONFIRMED], Status.CANCELLED, 'cancelled'),
+    'cancel': (Status.PENDING, Status.CANCELLED, 'cancelled'),
 }
 
 
@@ -70,9 +69,9 @@ def _move(reservation, action, user, reason=''):
     return reservation
 
 
-def confirm(reservation, user):
-    with transaction.atomic():
-        return _move(_lock(reservation, 'confirm'), 'confirm', user)
+# def confirm(reservation, user):
+#     with transaction.atomic():
+#         return _move(_lock(reservation, 'confirm'), 'confirm', user)
 
 
 def start(reservation, user, start_mileage):

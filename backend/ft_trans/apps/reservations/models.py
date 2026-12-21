@@ -10,13 +10,13 @@ class Reservation(models.Model):
 
     class Status(models.TextChoices):
         PENDING = 'pending', 'Pending'
-        CONFIRMED = 'confirmed', 'Confirmed'
+        # CONFIRMED = 'confirmed', 'Confirmed'
         ONGOING = 'ongoing', 'Ongoing'
         COMPLETED = 'completed', 'Completed'
         CANCELLED = 'cancelled', 'Cancelled'
 
-    ACTIVE = [Status.PENDING, Status.CONFIRMED, Status.ONGOING]
-    EDITABLE = [Status.PENDING, Status.CONFIRMED]
+    ACTIVE = [Status.PENDING, Status.ONGOING]
+    EDITABLE = [Status.PENDING]
 
     vehicle = models.ForeignKey('vehicles.Vehicle', on_delete=models.PROTECT, related_name='reservations')
     created_by = models.ForeignKey(
@@ -27,8 +27,8 @@ class Reservation(models.Model):
     price_per_day = models.DecimalField(max_digits=8, decimal_places=2)
     total_price = models.DecimalField(max_digits=10, decimal_places=2)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
-    start_mileage = models.PositiveIntegerField(null=True, blank=True)
-    end_mileage = models.PositiveIntegerField(null=True, blank=True)
+    # start_mileage = models.PositiveIntegerField(null=True, blank=True)
+    # end_mileage = models.PositiveIntegerField(null=True, blank=True)
     returned_on = models.DateField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

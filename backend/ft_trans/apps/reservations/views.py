@@ -63,9 +63,9 @@ class ReservationViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mixins.
         serializer.is_valid(raise_exception=True)
         return serializer.validated_data
 
-    @action(detail=True, methods=['post'], permission_classes=[ChangePermissions])
-    def confirm(self, request, pk=None):
-        return self.respond(services.confirm(self.get_object(), request.user))
+    # @action(detail=True, methods=['post'], permission_classes=[ChangePermissions])
+    # def confirm(self, request, pk=None):
+        # return self.respond(services.confirm(self.get_object(), request.user))
 
     @action(detail=True, methods=['post'], permission_classes=[ChangePermissions])
     def start(self, request, pk=None):

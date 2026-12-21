@@ -39,7 +39,7 @@ class ReservationFilter(django_filters.FilterSet):
         return queryset.filter(wanted)
 
     def filter_pickup_today(self, queryset, name, value):
-        pickup = Q(status__in=[Status.PENDING, Status.CONFIRMED], start_date=timezone.localdate())
+        pickup = Q(status__in=[Status.PENDING], start_date=timezone.localdate())
         return queryset.filter(pickup) if value else queryset.exclude(pickup)
 
     def filter_return_today(self, queryset, name, value):
