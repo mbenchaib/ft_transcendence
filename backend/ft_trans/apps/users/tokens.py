@@ -26,7 +26,7 @@ def pass_reset(request):
 
     if not email:
         return Response(
-            {"message": "Email is required."},
+            {"error": "Email is required."},
             status=status.HTTP_400_BAD_REQUEST
         )
 
