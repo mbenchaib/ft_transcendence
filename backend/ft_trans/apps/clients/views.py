@@ -11,7 +11,7 @@ from .serializers import ClientSerializer
 
 
 class ClientView(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.CreateModelMixin,
-                 mixins.UpdateModelMixin, mixins.DestroyModelMixin, viewsets.GenericViewSet,):
+                 mixins.UpdateModelMixin, mixins.DestroyModelMixin, viewsets.GenericViewSet):
     serializer_class = ClientSerializer
     authentication_classes = [SessionAuthentication]
     permission_classes = [IsAuthenticated]
@@ -92,7 +92,13 @@ class ClientView(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Create
                 {"error": "Your account has no boss."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        return super().partial_update(request, *args, **kwargs)
+        try:
+            return super().partial_update(request, *args, **kwargs)
+        except IntegrityError:
+            return Response(
+                {"error": "A client with that data already exists."},
+                status=status.HTTP_409_CONFLICT,
+            )
 
     # this view delete the client record specefied by his id from the database
     def destroy(self, request, *args, **kwargs):
@@ -102,6 +108,3 @@ class ClientView(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Create
                 status=status.HTTP_400_BAD_REQUEST,
             )
         return super().destroy(request, *args, **kwargs)
-
-class ClientDetailView(ClientView):
-    pass

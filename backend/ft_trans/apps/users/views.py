@@ -37,10 +37,11 @@ def register(request):
 @permission_classes([AllowAny])
 def login_view(request):
     email = request.data.get('email')
+    email = email.strip().lower() if isinstance(email, str) else None
     password = request.data.get('password')
     remember = request.data.get('remember')
 
-    if not email or not password or not remember:
+    if not email or not password or remember is None:
         return JsonResponse({"error": "All fields are required."}, status=400)
 
     user = authenticate(request, username=email, password=password)

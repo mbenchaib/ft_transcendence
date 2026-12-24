@@ -1,4 +1,3 @@
-from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, status
@@ -9,14 +8,14 @@ from rest_framework.views import APIView
 
 from .filters import UserFilter
 from .models import User
-from .serializers import EmployeeUpdateSerializer, UserSerializer
+from .serializers import UserSerializer
 
 
 class EmployeesView(APIView):
     authentication_classes = [SessionAuthentication]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_class = UserFilter
-    search_fields = ["first_name", "last_name", "email", "username"]
+    search_fields = ["first_name", "last_name", "email", "number"]
     permission_classes = [IsAuthenticated, IsAdminUser]
 
     def get(self, request):
@@ -32,8 +31,7 @@ class EmployeesView(APIView):
         serializer = UserSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         emp = serializer.save(boss=request.user)
-        return JsonResponse({"message": "User registered successfully.", "user_id": emp.id}, status=201)
-
+        return Response({"message": "User registered successfully.", "user_id": emp.id}, status=201)
 
 class EmployeeDetailView(APIView):
     authentication_classes = [SessionAuthentication]
@@ -41,7 +39,11 @@ class EmployeeDetailView(APIView):
 
     def patch(self, request, employee_id):
         employee = get_object_or_404(User, id=employee_id, boss=request.user)
-        serializer = EmployeeUpdateSerializer(employee, data=request.data, partial=True)
+        serializer = UserSerializer(
+            employee,
+            data=request.data,
+            partial=True,
+        )
         serializer.is_valid(raise_exception=True)
         employee = serializer.save()
 
@@ -56,7 +58,7 @@ class EmployeeDetailView(APIView):
 
         return Response({
             "message": message,
-            **EmployeeUpdateSerializer(employee).data,
+            **UserSerializer(employee).data,
         })
 
     def delete(self, request, employee_id):

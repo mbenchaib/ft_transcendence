@@ -31,3 +31,9 @@ Complaints:
         - name, email, number, CIN, driver licence
     -filter:
         - status > open,  closed
+
+check later:
+    Hardcoded Gmail SMTP credentials & offensive
+    Duplicate MAILERS definition
+    Password reset swallows all exceptions & allows email enumeration
+    Production defaults in settings.py

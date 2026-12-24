@@ -1,14 +1,30 @@
 from urllib.parse import urlencode
-
 from django.conf import settings
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
+from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
-from rest_framework.decorators import api_view, authentication_classes, permission_classes
+from rest_framework.decorators import api_view, authentication_classes, permission_classes, throttle_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework import status
-
+from django.contrib.auth.password_validation import validate_password
 from .models import User
+import threading
+import logging
+
+logger = logging.getLogger(__name__)
+
+def send_reset_email(user_email, reset_url):
+    try:
+        send_mail(
+            subject="Reset your password",
+            message=f"Reset your password:\n{reset_url}",
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[user_email],
+            fail_silently=False,
+        )
+    except Exception:
+        logger.exception("Failed to send password reset email")
 
 class AccountTokenGenerator(PasswordResetTokenGenerator):
     def __init__(self, purpose):
@@ -24,7 +40,6 @@ class AccountTokenGenerator(PasswordResetTokenGenerator):
             f"{user.email}"
         )
 
-
 password_reset_tokens = AccountTokenGenerator("password_reset")
 email_verification_tokens = AccountTokenGenerator("email_verification")
 
@@ -33,15 +48,16 @@ email_verification_tokens = AccountTokenGenerator("email_verification")
 @permission_classes([AllowAny])
 def pass_reset(request):
     email = request.data.get('email')
+    email = email.strip().lower() if isinstance(email, str) else None
 
     if not email:
         return Response(
-            {"message": "Email is required."},
+            {"error": "Email is required."},
             status=status.HTTP_400_BAD_REQUEST
         )
 
     try:
-        user = User.objects.get(email=email)
+        user = User.objects.get(email__iexact=email)
     except  Exception:
         return Response({"message": ("If an account exists with this email, a reset link has been sent.")},status=status.HTTP_200_OK)
 
@@ -58,24 +74,16 @@ def pass_reset(request):
             f"{settings.PASSWORD_RESET_FRONTEND_URL}?{params}"
         )
 
-        send_mail(
-            subject="Reset your password",
-            message=(
-                "You requested a password reset.\n\n"
-                f"Use this link to reset your password:\n"
-                f"{reset_url}\n\n"
-                "If you did not request this, ignore this email."
-            ),
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[user.email],
-            fail_silently=False,
-        )
+        threading.Thread(
+            target=send_reset_email,
+            args=(user.email, reset_url),
+            daemon=True,
+        ).start()
 
     return Response(
         {
             "message": (
-                "If an account exists with this email, "
-                "a reset link has been sent."
+                "If an account exists with this email, a reset link has been sent."
             )
         },
         status=status.HTTP_200_OK
@@ -109,6 +117,14 @@ def rest_confirm(request):
             status=status.HTTP_400_BAD_REQUEST
         )
 
+    try:
+        validate_password(password, user)
+    except ValidationError as exc:
+        return Response(
+            {"password": exc.messages},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    
     user.set_password(password)
     user.save(update_fields=["password"])
 

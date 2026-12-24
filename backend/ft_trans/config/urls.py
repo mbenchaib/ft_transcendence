@@ -8,6 +8,8 @@ urlpatterns = [
     path('api/health/', health),
     path('admin/', admin.site.urls),
     path('api/auth/', include('apps.users.urls')),
+    path('api/account/', include('apps.users.account_urls')),
+    path('api/employees/', include('apps.users.employees_urls')),
     path('api/clients/', include('apps.clients.urls')),
 ]
 

@@ -1,66 +1,84 @@
 from django.contrib.auth.password_validation import validate_password
+from phonenumber_field.serializerfields import PhoneNumberField
 from rest_framework import serializers
-
+from django.core.exceptions import ValidationError as DjangoValidationError
 from .models import User
 
 
 class UserSerializer(serializers.ModelSerializer):
-    password = serializers.CharField(write_only=True)
+    number = PhoneNumberField(region="MA", required=False, allow_null=True)
+    first_name = serializers.CharField(required=True, allow_blank=False)
+    last_name = serializers.CharField(required=True, allow_blank=False)
+    password = serializers.CharField(write_only=True, required=True, allow_blank=False)
 
     class Meta:
         model = User
-        fields = ["id", "first_name", "last_name", "email", "password", "photo"]
-
-    def validate_password(self, value):
-        validate_password(value)
-        return value
+        fields = [
+            "id",
+            "first_name",
+            "last_name",
+            "email",
+            "number",
+            "password",
+            "photo",
+            "is_active",
+        ]
+        read_only_fields = ["id"]
 
     def validate_email(self, value):
-        if User.objects.filter(email=value).exists():
+        value = value.strip().lower()
+        users = User.objects.filter(email__iexact=value)
+        if self.instance:
+            users = users.exclude(pk=self.instance.pk)
+        if users.exists():
             raise serializers.ValidationError("Email already registered.")
+        return value
+
+    def validate_number(self, value):
+        if value is None:
+            return value
+
+        users = User.objects.filter(number=value)
+        if self.instance:
+            users = users.exclude(pk=self.instance.pk)
+        if users.exists():
+            raise serializers.ValidationError("Phone number already registered.")
         return value
 
     def create(self, validated_data):
         is_staff = validated_data.pop("is_staff", False)
         boss = validated_data.pop("boss", None)
-        photo = validated_data.pop("photo", None)
+
         return User.objects.create_user(
+            **validated_data,
             username=validated_data["email"],
-            email=validated_data["email"],
-            password=validated_data["password"],
-            first_name=validated_data["first_name"],
-            last_name=validated_data["last_name"],
             is_staff=is_staff,
             boss=boss,
-            photo=photo,
         )
 
+    def update(self, instance, validated_data):
+        password = validated_data.pop("password", None)
 
-class EmployeeUpdateSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = User
-        fields = ["id", "first_name", "last_name", "email", "is_active", "photo"]
-        read_only_fields = ["id"]
+        for field, value in validated_data.items():
+            setattr(instance, field, value)
 
-    def validate_email(self, value):
-        employees = User.objects.filter(email=value)
-        if self.instance:
-            employees = employees.exclude(pk=self.instance.pk)
-        if employees.exists():
-            raise serializers.ValidationError("Email already registered.")
-        return value
+        if password:
+            instance.set_password(password)
 
-
-class OwnerProfileSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = User
-        fields = ["id", "first_name", "last_name", "email", "photo"]
-        read_only_fields = ["id"]
-
-    def validate_email(self, value):
-        owners = User.objects.filter(email=value)
-        if self.instance:
-            owners = owners.exclude(pk=self.instance.pk)
-        if owners.exists():
-            raise serializers.ValidationError("Email already registered.")
-        return value
+        instance.save()
+        return instance
+    
+    def validate(self, attrs):
+        password = attrs.get("password")
+        if password:
+            user_data = {
+                "username": attrs.get("email", getattr(self.instance, "username", None)),
+                "first_name": attrs.get("first_name", getattr(self.instance, "first_name", "")),
+                "last_name": attrs.get("last_name", getattr(self.instance, "last_name", "")),
+                "email": attrs.get("email", getattr(self.instance, "email", "")),
+            }
+            try:
+                validate_password(password, user=User(**user_data))
+            except DjangoValidationError as exc:
+                raise serializers.ValidationError({"password": list(exc.messages)})
+        return attrs

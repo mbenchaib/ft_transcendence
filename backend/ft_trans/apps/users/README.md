@@ -128,12 +128,12 @@ Success response:
 
 ## Owner account
 
-Any authenticated user can view or update their own profile at `/api/auth/account/`. Account deletion at this URL is restricted to owners/admins.
+Any authenticated user can view or update their own profile at `/api/account/`. Account deletion at this URL is restricted to owners/admins.
 
 ### Get your profile
 
 ```http
-GET /api/auth/account/
+GET /api/account/
 ```
 
 Returns the current user's profile. No request body is required.
@@ -146,6 +146,7 @@ Success response (`200 OK`):
   "first_name": "Samira",
   "last_name": "Amrani",
   "email": "owner@example.com",
+  "number": "+212612345678",
   "photo": null
 }
 ```
@@ -153,10 +154,10 @@ Success response (`200 OK`):
 ### Update your profile
 
 ```http
-PATCH /api/auth/account/
+PATCH /api/account/
 ```
 
-Send any subset of the editable fields, including an optional `photo`. Upload a photo with `multipart/form-data`. To remove an existing photo, send `{"photo": null}` as JSON. Password, username, role, and employee relationships cannot be changed here.
+Send any subset of the editable fields, including an optional `number` and `photo`. The number uses an international phone format and defaults to Morocco for local numbers. Upload a photo with `multipart/form-data`. To remove an existing photo or number, send `{"photo": null}` or `{"number": null}` as JSON. Password, username, role, and employee relationships cannot be changed here.
 
 ```json
 {
@@ -174,6 +175,7 @@ Success response (`200 OK`): the updated profile fields, including `id`:
   "first_name": "Samira",
   "last_name": "Amrani",
   "email": "samira.new@example.com",
+  "number": "+212612345678",
   "photo": null
 }
 ```
@@ -183,7 +185,7 @@ The email must be unique. Password, username, role, and boss cannot be changed h
 ### Delete owner account (owners/admins only)
 
 ```http
-DELETE /api/auth/account/
+DELETE /api/account/
 ```
 
 No request body is required. The endpoint logs out the current session and permanently deletes the owner account.
@@ -267,7 +269,7 @@ Employee endpoints require an authenticated owner/admin session. Employees are c
 ### Create an employee
 
 ```http
-POST /api/auth/employees/
+POST /api/employees/
 ```
 
 Request body:
@@ -277,6 +279,7 @@ Request body:
   "first_name": "Samira",
   "last_name": "Amrani",
   "email": "employee@example.com",
+  "number": "+212612345678",
   "password": "A-strong-password"
 }
 ```
@@ -295,7 +298,7 @@ Success response (`201 Created`):
 ### List employees
 
 ```http
-GET /api/auth/employees/
+GET /api/employees/
 ```
 
 Returns only employees whose `boss` is the authenticated owner/admin.
@@ -309,6 +312,7 @@ Success response (`200 OK`):
     "first_name": "Samira",
     "last_name": "Amrani",
     "email": "employee@example.com",
+    "number": "+212612345678",
     "photo": null
   }
 ]
@@ -321,7 +325,7 @@ The returned array can be empty if the owner has no employees.
 Use `search` to match first name, last name or email without case sensitivity:
 
 ```http
-GET /api/auth/employees/?search=samira
+GET /api/employees/?search=samira
 ```
 
 ### Filter employees
@@ -337,17 +341,17 @@ The following query parameters are supported:
 Filters can be combined:
 
 ```http
-GET /api/auth/employees/?first_name=Sam&is_active=true
-GET /api/auth/employees/?search=samira&is_active=true
+GET /api/employees/?first_name=Sam&is_active=true
+GET /api/employees/?search=samira&is_active=true
 ```
 
 ### Edit an employee
 
 ```http
-PATCH /api/auth/employees/{employee_id}/
+PATCH /api/employees/{employee_id}/
 ```
 
-This endpoint updates any supplied employee field and does not expose or change the password or boss. Editable fields are `first_name`, `last_name`, `email`, `is_active`, and `photo`. Upload a photo with `multipart/form-data`; send `{"photo": null}` as JSON to clear it.
+This endpoint updates any supplied employee field and does not expose or change the password or boss. Editable fields are `first_name`, `last_name`, `email`, `number`, `is_active`, and `photo`. Upload a photo with `multipart/form-data`; send `{"photo": null}` or `{"number": null}` as JSON to clear it.
 
 Edit information only:
 
@@ -389,7 +393,7 @@ A duplicate email returns `400 Bad Request`. An employee ID owned by another bos
 ### Delete an employee
 
 ```http
-DELETE /api/auth/employees/{employee_id}/
+DELETE /api/employees/{employee_id}/
 ```
 
 Permanently deletes the employee with the specified ID if the employee belongs to the authenticated owner/admin. No request body is required.

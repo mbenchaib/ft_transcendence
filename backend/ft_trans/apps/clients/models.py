@@ -7,18 +7,12 @@ def normalize(val):
 class Client(models.Model):
     first_name = models.CharField(max_length=50)
     last_name = models.CharField(max_length=50)
-    email = models.EmailField(unique=True, max_length=254)
-
-    phone = PhoneNumberField(region="MA", unique=True)
-
-    driver_licence = models.CharField(unique=True, max_length=100)
-
+    email = models.EmailField(max_length=254)
+    phone = PhoneNumberField(region="MA")
+    driver_licence = models.CharField(max_length=100)
     created_at = models.DateTimeField(auto_now_add=True)
-
-    lacart = models.CharField(max_length=50, unique=True, null=True, blank=True)
-
-    passport = models.CharField(max_length=50, unique=True, null=True, blank=True)
-
+    lacart = models.CharField(max_length=50, null=True, blank=True)
+    passport = models.CharField(max_length=50, null=True, blank=True)
     owner = models.ForeignKey("users.User", related_name="clients", on_delete=models.CASCADE)
 
     class Meta:
@@ -29,6 +23,28 @@ class Client(models.Model):
                     | (models.Q(passport__isnull=False) & ~models.Q(passport=""))
                 ),
                 name="client_requires_lacart_or_passport",
+            ),
+            models.UniqueConstraint(
+                fields=["owner", "email"],
+                name="unique_client_email_per_owner",
+            ),
+            models.UniqueConstraint(
+                fields=["owner", "phone"],
+                name="unique_client_phone_per_owner",
+            ),
+            models.UniqueConstraint(
+                fields=["owner", "driver_licence"],
+                name="unique_client_driver_licence_per_owner",
+            ),
+            models.UniqueConstraint(
+                fields=["owner", "lacart"],
+                condition=models.Q(lacart__isnull=False),
+                name="unique_client_lacart_per_owner",
+            ),
+            models.UniqueConstraint(
+                fields=["owner", "passport"],
+                condition=models.Q(passport__isnull=False),
+                name="unique_client_passport_per_owner",
             ),
         ]
 
