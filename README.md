@@ -22,6 +22,28 @@ curl http://localhost:8080/api/health/
 
 To view logs: `docker compose logs -f backend nginx frontend`. To stop: `docker compose down` (keeps data). **Do not** run `docker compose down -v` unless you want to delete the PostgreSQL volume.
 
+To create a repeatable local demo business with an owner, three employees, and ten fake clients, run:
+
+```bash
+make seed SEED_EMAIL=demo-owner@example.test
+```
+
+The command prompts for a password and confirmation; the owner and employees share that password. The owner can log in with `SEED_EMAIL`; employee emails are `SEED_EMAIL` with `+employee1`, `+employee2`, and `+employee3` before the `@`. Clients belong to the owner account and are visible to its employees, matching the current data model. Running the command again won't duplicate the records, and it does not run automatically during `make`.
+
+### Demo seed files
+
+New files:
+
+- [`backend/ft_trans/apps/clients/management/__init__.py`](backend/ft_trans/apps/clients/management/__init__.py): makes the management folder a Python package.
+- [`backend/ft_trans/apps/clients/management/commands/__init__.py`](backend/ft_trans/apps/clients/management/commands/__init__.py): makes the commands folder a Python package.
+- [`backend/ft_trans/apps/clients/management/commands/seed_demo_business.py`](backend/ft_trans/apps/clients/management/commands/seed_demo_business.py): creates the demo owner, employees, and clients.
+
+Existing files updated:
+
+- [`Makefile`](Makefile): adds the `make seed SEED_EMAIL=...` command.
+- [`backend/ft_trans/apps/clients/tests.py`](backend/ft_trans/apps/clients/tests.py): tests that the seed command creates the demo data without duplicates.
+- [`README.md`](README.md): documents how to run the seed command and these files.
+
 ## Standalone development
 For backend development, create a virtual environment under `backend/.venv`, install `backend/requirements.txt`, then from `backend/ft_trans` run `python manage.py migrate` and `python manage.py runserver 8000`. This uses local SQLite unless `DB_HOST` is set. For frontend development, run `npm ci && npm run dev` in `frontend`; Vite proxies `/api` to port 8000. Use `http://localhost:5173` and set `DJANGO_DEBUG=1` for backend local development.
 
