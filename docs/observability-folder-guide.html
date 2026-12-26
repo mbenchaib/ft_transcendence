@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Observability Folder Guide | FT Transcendence</title>
+  <style>
+    :root {
+      --ink: #1d2927;
+      --muted: #53625f;
+      --wash: #f0f5f2;
+      --line: #cbd7d1;
+      --green: #176b59;
+      --green-dark: #123b35;
+      --lime: #d3ef9b;
+      --orange: #e87945;
+      --code: #172321;
+    }
+    * { box-sizing: border-box; }
+    @page { size: A4; margin: 16mm 15mm 17mm; }
+    body { margin: 0; color: var(--ink); font: 9.5pt/1.45 Arial, Helvetica, sans-serif; }
+    h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; line-height: 1.12; }
+    h1 { margin: 0 0 12pt; font-size: 34pt; }
+    h2 { margin: 0 0 10pt; font-size: 22pt; color: var(--green-dark); }
+    h3 { margin: 15pt 0 5pt; font-size: 13pt; color: var(--green); }
+    p { margin: 0 0 7pt; }
+    ul, ol { margin: 4pt 0 9pt; padding-left: 18pt; }
+    li { margin-bottom: 4pt; }
+    code { color: #145947; font: 8.2pt "DejaVu Sans Mono", Consolas, monospace; overflow-wrap: anywhere; }
+    pre { margin: 8pt 0; padding: 9pt 11pt; color: #eef7f1; background: var(--code); border-left: 3pt solid var(--orange); font: 8pt/1.4 "DejaVu Sans Mono", Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .cover { min-height: 250mm; margin: -16mm -15mm -17mm; padding: 25mm 20mm; position: relative; color: #f5faf5; background: var(--green-dark); page-break-after: always; }
+    .cover:after { content: "OBSERVABILITY FIELD GUIDE  /  01"; position: absolute; bottom: 14mm; left: 20mm; color: var(--lime); font-size: 8pt; letter-spacing: 1.2pt; }
+    .eyebrow { color: var(--orange); font-size: 8pt; font-weight: bold; letter-spacing: 1.3pt; text-transform: uppercase; }
+    .cover h1 { max-width: 150mm; margin-top: 40mm; color: white; font-size: 39pt; }
+    .cover .subtitle { max-width: 132mm; color: #d5e5dc; font-size: 15pt; line-height: 1.4; }
+    .rule { width: 35mm; height: 3pt; margin: 16mm 0 10mm; background: var(--orange); }
+    .summary { max-width: 140mm; margin-top: 20mm; padding: 12pt 15pt; color: var(--ink); background: var(--lime); border-radius: 3pt; }
+    .summary strong { display: block; margin-bottom: 4pt; }
+    .chapter { page-break-before: always; }
+    .chapter-head { margin-bottom: 12pt; padding-bottom: 7pt; border-bottom: 1pt solid var(--line); }
+    .kicker { margin-bottom: 5pt; color: var(--orange); font-size: 8pt; font-weight: bold; letter-spacing: 1pt; text-transform: uppercase; }
+    .lead { color: var(--muted); font-size: 11pt; }
+    .callout { margin: 9pt 0 11pt; padding: 9pt 11pt; background: var(--wash); border-left: 3pt solid var(--green); break-inside: avoid; }
+    .warning { border-left-color: var(--orange); }
+    .flow { margin: 9pt 0 12pt; padding: 11pt; background: var(--wash); border: 1pt solid var(--line); text-align: center; font-weight: bold; line-height: 1.9; }
+    .flow span { display: inline-block; margin: 2pt; padding: 3pt 6pt; background: white; border: 1pt solid var(--line); }
+    table { width: 100%; margin: 7pt 0 12pt; border-collapse: collapse; font-size: 8.6pt; }
+    th { padding: 5pt 6pt; color: white; background: var(--green-dark); text-align: left; }
+    td { padding: 5pt 6pt; border-bottom: 1pt solid var(--line); vertical-align: top; }
+    tr { break-inside: avoid; }
+    .path { width: 37%; color: var(--green-dark); font-weight: bold; }
+    .small { color: var(--muted); font-size: 8pt; }
+    .page-note { margin-top: 12pt; padding-top: 6pt; border-top: 1pt solid var(--line); color: var(--muted); font-size: 8pt; }
+    @media screen {
+      body { max-width: 900px; margin: 28px auto; padding: 0 28px; }
+      .cover { min-height: 900px; margin: 0; padding: 70px 58px; }
+      .cover h1 { margin-top: 125px; }
+      .cover:after { left: 58px; bottom: 35px; }
+      .chapter { padding: 24px 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="cover">
+    <div class="eyebrow">A repository field guide</div>
+    <h1>Observability, folder by folder</h1>
+    <p class="subtitle">What every file under <code>observability/</code> does, how the services exchange data, and which configurations are active.</p>
+    <div class="rule"></div>
+    <p>A practical reference for learning how this project's monitoring, centralized logging, TLS, backups, and deployment automation fit together.</p>
+    <div class="summary"><strong>The two signal paths</strong>Metrics flow through Prometheus into Grafana. Logs flow through Filebeat and Logstash into Elasticsearch, where Kibana is used to search and visualize them.</div>
+  </header>
+
+  <section class="chapter">
+    <div class="chapter-head"><div class="kicker">01 / Map</div><h2>Start with the data flow</h2></div>
+    <p class="lead">Observability is the ability to understand a running system using signals it emits. This repository implements two main signals: metrics and logs. They have separate pipelines and answer different questions.</p>
+    <h3>Application request path</h3>
+    <div class="flow"><span>Browser</span> -> <span>Nginx</span> -> <span>React frontend</span><br><span>Nginx</span> -> <span>Django backend</span> -> <span>PostgreSQL</span></div>
+    <p>Nginx is the application's entry point. The frontend and backend are Compose services. PostgreSQL stores application records on a persistent Docker volume.</p>
+    <h3>Metrics path</h3>
+    <div class="flow"><span>Prometheus</span> -> <span>Blackbox Exporter</span> -> <span>HTTPS /api/health/</span><br><span>Grafana</span> -> <span>Prometheus</span> -> <span>Health dashboard</span></div>
+    <p>Every 15 seconds Prometheus asks Blackbox Exporter to test the app health URL over HTTPS. Blackbox reports results as metrics such as <code>probe_success</code> and <code>probe_duration_seconds</code>. Grafana queries Prometheus and renders those values.</p>
+    <h3>Logs path</h3>
+    <div class="flow"><span>Docker JSON logs</span> -> <span>Filebeat</span> -> <span>Logstash</span> -> <span>Elasticsearch</span> -> <span>Kibana</span></div>
+    <p>Filebeat reads the host directories where Docker stores Nginx/backend logs. Logstash tags and parses events, then writes daily Elasticsearch indices. Kibana provides search and dashboards over those indices.</p>
+    <h3>Signal glossary</h3>
+    <table><tr><th>Word</th><th>Meaning in this setup</th></tr>
+      <tr><td class="path">Metric</td><td>A numeric value sampled over time, such as whether the HTTPS health probe succeeded.</td></tr>
+      <tr><td class="path">Scrape</td><td>Prometheus periodically requests metrics from a target or exporter.</td></tr>
+      <tr><td class="path">Log event</td><td>A record describing an occurrence, such as an Nginx request or a backend message.</td></tr>
+      <tr><td class="path">Exporter</td><td>A service that measures something and exposes the result in Prometheus metric format.</td></tr>
+      <tr><td class="path">Dashboard</td><td>A visual arrangement of charts/status panels. It does not notify anyone unless alert rules and a notification path are also configured.</td></tr>
+      <tr><td class="path">Index</td><td>An Elasticsearch collection of searchable documents. Here indices are named by date, e.g. <code>crm-logs-v2-YYYY.MM.dd</code>.</td></tr>
+    </table>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-head"><div class="kicker">02 / Compose services</div><h2>How the containers are assembled</h2></div>
+    <p>Top-level <code>compose.yaml</code> includes all three Compose files below. Compose combines them into one project so services can use service names for internal DNS, share networks, and mount persistent data.</p>
+    <table><tr><th>File</th><th>What it defines</th><th>How it works</th></tr>
+      <tr><td class="path"><code>observability/compose.prometheus.yaml</code></td><td>Prometheus and Blackbox Exporter.</td><td>Prometheus binds host port 9090 to loopback and stores its time-series data in <code>prometheus_data</code>. Blackbox joins the Compose default network and app <code>frontend_net</code>, allowing it to probe Nginx and read the Nginx certificate.</td></tr>
+      <tr><td class="path"><code>observability/compose.grafana.yaml</code></td><td>Grafana.</td><td>Binds host port 3000 to loopback, persists Grafana state in <code>grafana_data</code>, and mounts provisioning and dashboard folders read-only.</td></tr>
+      <tr><td class="path"><code>observability/compose.elk.yaml</code></td><td>Elasticsearch, Logstash, Filebeat, Kibana, plus setup jobs.</td><td>Elasticsearch and log processing are on a private internal network. Kibana also joins the default network and is published only on localhost port 5601. Named volumes hold index data, snapshots, certs, and service state.</td></tr>
+    </table>
+    <h3>ELK Compose service roles</h3>
+    <ul>
+      <li><strong><code>setup</code>:</strong> one-shot Elasticsearch image task that creates the Elastic CA and server certificates.</li>
+      <li><strong><code>elasticsearch</code>:</strong> a single secured node with HTTPS, authentication, health check, and persistent index/snapshot storage.</li>
+      <li><strong><code>setup-logstash-tls</code>:</strong> one-shot task that copies the host-generated Logstash certificate/key into a Docker volume with container-appropriate permissions.</li>
+      <li><strong><code>logstash</code>:</strong> runs the active Beats pipeline after Elasticsearch is healthy and TLS material has been prepared.</li>
+      <li><strong><code>filebeat</code>:</strong> reads the two host-side log directories using read-only mounts and forwards events to Logstash.</li>
+      <li><strong><code>setup-kibana</code>:</strong> one-shot task that sets the <code>kibana_system</code> user's password in Elasticsearch.</li>
+      <li><strong><code>kibana</code>:</strong> web interface connected to Elasticsearch over HTTPS; its data and certificates are mounted into the container.</li>
+    </ul>
+    <div class="callout"><strong>Port versus service DNS:</strong> a published port is for connections from the host, such as Grafana at <code>localhost:3000</code>. Containers normally connect to one another by Compose service DNS, such as Grafana querying <code>http://prometheus:9090</code>.</div>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-head"><div class="kicker">03 / Metrics</div><h2>Prometheus, Blackbox, Grafana</h2></div>
+    <h3><code>prometheus/</code></h3>
+    <table><tr><th>File</th><th>Meaning</th></tr>
+      <tr><td class="path"><code>prometheus/prometheus.yml</code></td><td>Sets <code>scrape_interval: 15s</code>. One job scrapes Prometheus at <code>localhost:9090</code>. The <code>crm_health</code> job uses the Blackbox <code>https_2xx</code> module to test <code>https://nginx:443/api/health/</code>. Relabeling puts the original URL in the <code>instance</code> label and routes the actual scrape request to <code>blackbox:9115</code>.</td></tr>
+    </table>
+    <h3><code>blackbox/</code></h3>
+    <table><tr><th>File</th><th>Meaning</th></tr>
+      <tr><td class="path"><code>blackbox/blackbox.yml</code></td><td>Defines an HTTP probe named <code>https_2xx</code>, with a five-second timeout, expected status 200, HTTPS required, and certificate validation enabled using the mounted Nginx cert. A failed request yields <code>probe_success = 0</code>; a successful request yields <code>1</code>.</td></tr>
+    </table>
+    <h3><code>grafana/</code></h3>
+    <table><tr><th>File</th><th>Meaning</th></tr>
+      <tr><td class="path"><code>grafana/provisioning/datasources/prometheus.yaml</code></td><td>File-based provisioning that creates the default Prometheus datasource. The URL uses Compose DNS, <code>http://prometheus:9090</code>. Its UID, <code>prometheus</code>, is referenced by panels.</td></tr>
+      <tr><td class="path"><code>grafana/provisioning/dashboards/default.yaml</code></td><td>Registers a file dashboard provider named CRM, placing its dashboards in the CRM folder and reading JSON from <code>/var/lib/grafana/dashboards</code>.</td></tr>
+      <tr><td class="path"><code>grafana/dashboards/health-overview.json</code></td><td>Defines four panels: instant app probe status, Prometheus self-scrape status, HTTPS probe latency in milliseconds, and historical HTTPS probe success. It refreshes every 30 seconds and defaults to the previous six hours.</td></tr>
+    </table>
+    <p>The Grafana dashboard is automatically provisioned because the Compose service mounts both provisioning directories. A missing graph can mean the app probe has not succeeded, the Prometheus target is down, or the selected time range has no samples.</p>
+    <div class="callout warning"><strong>Monitoring limitation:</strong> the dashboard tells you whether the health URL responds and the probe duration. It does not show server CPU, memory, disk, PostgreSQL performance, or request-level application metrics. No alert rules are defined in this observability configuration.</div>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-head"><div class="kicker">04 / Logs</div><h2>Filebeat to Elasticsearch</h2></div>
+    <h3><code>filebeat/</code></h3>
+    <table><tr><th>File</th><th>Meaning</th></tr>
+      <tr><td class="path"><code>filebeat/filebeat.yml</code></td><td>Defines a filestream input for Nginx/backend Docker JSON logs. The Docker parser decodes the container wrapper. Filebeat sends events to <code>logstash:5044</code>, validates TLS against <code>/usr/share/filebeat/certs/ca.crt</code>, and stores its registry in a named data volume so it can remember read positions.</td></tr>
+    </table>
+    <h3><code>logstash/active/</code></h3>
+    <table><tr><th>File</th><th>Meaning</th></tr>
+      <tr><td class="path"><code>logstash/active/crm-beats.conf</code></td><td>The active pipeline mounted by Compose. It accepts Beats connections on port 5044 over TLS, labels an event as Nginx or backend based on its file path, and parses Nginx lines beginning with <code>client=</code>. It converts HTTP status to an integer, parses upstream timing when numeric, and tags parse anomalies. Finally it writes to daily <code>crm-logs-v2-*</code> indices in Elasticsearch using the limited <code>logstash_crm</code> account.</td></tr>
+    </table>
+    <h3><code>logstash/pipeline/</code></h3>
+    <table><tr><th>File</th><th>Meaning</th></tr>
+      <tr><td class="path"><code>logstash/pipeline/01-crm-logs.conf</code></td><td>Manual stdin parser test. It runs the Nginx dissect logic and prints parsed events to stdout. Compose does not mount this file.</td></tr>
+      <tr><td class="path"><code>logstash/pipeline/02-crm-es-test.conf</code></td><td>Manual stdin parser/Elasticsearch test. It prints events and writes to a separate <code>crm-logs-test-*</code> index. Compose does not mount this file, so it is not the production-style active pipeline.</td></tr>
+    </table>
+    <h3>Important log path behavior</h3>
+    <p>Docker stores JSON log files on the host. Filebeat mounts the parent directories read-only and looks for <code>*-json.log</code>. When containers are replaced, their IDs and log directories change. The deployment script therefore discovers the current paths and updates <code>.env</code> before starting Filebeat.</p>
+    <div class="callout"><strong>TLS note:</strong> Filebeat verifies the Logstash certificate with the private Logstash CA. The Logstash Beats input enables TLS but sets client certificate authentication to <code>none</code>: transport is encrypted and Logstash presents a verified server certificate, but Filebeat is not authenticated with its own client certificate.</div>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-head"><div class="kicker">05 / Search and lifecycle</div><h2>Kibana and Elasticsearch</h2></div>
+    <h3><code>kibana/</code></h3>
+    <table><tr><th>File</th><th>Meaning</th></tr>
+      <tr><td class="path"><code>kibana/crm-dashboard.ndjson</code></td><td>Kibana saved-object export containing a data view for <code>crm-logs-v2-*</code>, the dashboard named CRM Logs Overview, and export metadata. The dashboard has two Lens panels: total CRM log events and HTTP status classes. This file is not mounted or imported automatically by Compose; import it in Kibana using Stack Management, Saved Objects, Import.</td></tr>
+    </table>
+    <h3><code>elasticsearch/</code></h3>
+    <table><tr><th>File</th><th>Meaning</th></tr>
+      <tr><td class="path"><code>elasticsearch/crm-logs-v2-template.json</code></td><td>Index template matching <code>crm-logs-v2-*</code>. It sets one shard, zero replicas for this single-node setup, and attaches the <code>crm-logs-retention</code> lifecycle policy.</td></tr>
+      <tr><td class="path"><code>elasticsearch/crm-logs-ilm-policy.json</code></td><td>ILM means Index Lifecycle Management. This policy keeps indices in its hot phase initially, then after seven days waits for a successful snapshot from <code>crm-logs-daily</code> before deleting the live index.</td></tr>
+      <tr><td class="path"><code>elasticsearch/crm-archive-slm-policy.json</code></td><td>SLM means Snapshot Lifecycle Management. At 2 a.m. daily it snapshots matching CRM log indices to repository <code>crm_logs_archive</code>, excludes global cluster state, and expires snapshots after 30 days.</td></tr>
+    </table>
+    <h3>How retention fits together</h3>
+    <ol>
+      <li>Logstash creates daily indices named <code>crm-logs-v2-YYYY.MM.dd</code>.</li>
+      <li>The index template attaches the seven-day ILM retention policy to each matching index.</li>
+      <li>The SLM policy makes scheduled snapshots in the registered filesystem repository.</li>
+      <li>After seven days ILM waits for the named snapshot policy, then deletes the old live index.</li>
+      <li>Snapshots are set to expire after 30 days.</li>
+    </ol>
+    <div class="callout warning"><strong>Backup caveat:</strong> the repository lives in a Docker named volume on the same host. It protects against some index-level mistakes, but not loss of the host or its storage. Production backups should be copied to independent storage and restore-tested.</div>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-head"><div class="kicker">06 / Automation</div><h2>Scripts that prepare and operate the stack</h2></div>
+    <table><tr><th>Script</th><th>What it does</th></tr>
+      <tr><td class="path"><code>scripts/deploy-with-logs.sh</code></td><td>Main <code>make up</code> workflow. Checks prerequisites and .env placeholders; validates Compose; generates/validates TLS; builds backend/frontend; waits for PostgreSQL and runs Django migrations; starts app services; refreshes Docker log paths; waits for Elasticsearch; configures CA trust, Logstash user, snapshot repository, archive policy, retention policy, and index template; then starts the complete stack.</td></tr>
+      <tr><td class="path"><code>scripts/refresh-log-paths.py</code></td><td>Uses Docker inspect to verify exactly one running Nginx and backend container with the json-file logging driver. Finds each current host log directory/file, updates matching entries in the root .env through a temporary file, changes .env permissions to owner-only, and reports which paths were verified.</td></tr>
+      <tr><td class="path"><code>scripts/generate-nginx-tls.sh</code></td><td>Creates a self-signed Nginx certificate if absent, or verifies an existing pair. It checks localhost/nginx/127.0.0.1 identities, confirms the certificate and private key match, and sets restrictive key permissions. It writes certificates under <code>nginx/certs/</code>, outside observability/.</td></tr>
+      <tr><td class="path"><code>scripts/generate-logstash-tls.sh</code></td><td>Creates a private CA and Logstash server certificate/key if absent, or validates an existing complete set. It checks the logstash DNS identity, key match, key integrity, and Git ignore status. It writes generated artifacts under <code>observability/tls/</code>.</td></tr>
+      <tr><td class="path"><code>scripts/sync-elasticsearch-ca.sh</code></td><td>Copies Elasticsearch's public CA out of the running container to <code>observability/logstash/certs/ca.crt</code>, validates that it is a current X.509 certificate, then atomically replaces the old copy when needed.</td></tr>
+      <tr><td class="path"><code>scripts/configure-logstash-user.sh</code></td><td>Creates an Elasticsearch role limited to writing/creating <code>crm-logs-v2-*</code> indices, then creates the Logstash user with the writer password from .env. This avoids using the Elasticsearch administrator for routine ingestion.</td></tr>
+      <tr><td class="path"><code>scripts/configure-snapshot-repository.sh</code></td><td>Registers filesystem repository <code>crm_logs_archive</code> at Elasticsearch's mounted snapshot path, enables compression, and asks Elasticsearch to verify that the repository is reachable.</td></tr>
+      <tr><td class="path"><code>scripts/configure-log-archive.sh</code></td><td>Validates and installs <code>crm-archive-slm-policy.json</code> as the SLM policy named <code>crm-logs-daily</code>.</td></tr>
+      <tr><td class="path"><code>scripts/configure-log-retention.sh</code></td><td>Validates and installs <code>crm-logs-ilm-policy.json</code> as the ILM policy named <code>crm-logs-retention</code>.</td></tr>
+      <tr><td class="path"><code>scripts/apply-index-template.sh</code></td><td>Validates and installs the <code>crm-logs-v2-template.json</code> template. New matching indices receive its shard and lifecycle settings.</td></tr>
+    </table>
+    <p>The helper scripts use authenticated HTTPS requests to Elasticsearch and the CA certificate, and are designed to be called in order by the deployment script after Elasticsearch is healthy.</p>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-head"><div class="kicker">07 / Certificates</div><h2>Which certificate is for what?</h2></div>
+    <p class="lead">There are multiple TLS relationships. A CA (Certificate Authority) signs certificates. A client trusts a CA certificate to verify the identity of the server it connects to. A private key must remain secret.</p>
+    <h3><code>setup/</code></h3>
+    <table><tr><th>File</th><th>Meaning</th></tr>
+      <tr><td class="path"><code>setup/create-certs.sh</code></td><td>Runs inside a one-shot Elasticsearch image. Creates an Elastic CA and certificates for names <code>es01</code>, <code>elasticsearch</code>, and localhost; adjusts permissions; creates/prepares the snapshot directory. Output goes into the named <code>elasticsearch_certs</code> and snapshot volumes, not these source files.</td></tr>
+    </table>
+    <h3><code>tls/</code> (Logstash server identity)</h3>
+    <table><tr><th>File</th><th>Meaning</th></tr>
+      <tr><td class="path"><code>tls/ca.crt</code></td><td>Public certificate for the local CA that signed Logstash's server certificate. Filebeat uses the corresponding mounted copy to verify Logstash.</td></tr>
+      <tr><td class="path"><code>tls/logstash.crt</code></td><td>Public Logstash server certificate. The identity is DNS name <code>logstash</code>; Logstash presents it to Filebeat.</td></tr>
+      <tr><td class="path"><code>tls/logstash.pkcs8.key</code></td><td>Logstash private key in PKCS#8 format. Required by Logstash; sensitive. Do not publish, paste into documentation, or commit it.</td></tr>
+      <tr><td class="path"><code>tls/logstash.ext</code></td><td>Certificate extension settings: CA false, digital-signature/key-encipherment usage, server-auth purpose, and DNS subject alternative name <code>logstash</code>. The current generator writes equivalent settings to a temporary file rather than reading this checked-in file.</td></tr>
+    </table>
+    <h3><code>logstash/certs/</code> (Elasticsearch trust)</h3>
+    <table><tr><th>File</th><th>Meaning</th></tr>
+      <tr><td class="path"><code>logstash/certs/ca.crt</code></td><td>Public CA certificate generated by Elasticsearch's cert utility. Logstash uses it to verify Elasticsearch when sending logs. It is not the CA in <code>observability/tls/ca.crt</code>.</td></tr>
+    </table>
+    <div class="callout warning"><strong>Two separate trust directions:</strong> Filebeat trusts the Logstash CA to authenticate Logstash. Logstash trusts the Elasticsearch CA to authenticate Elasticsearch. Do not swap these certificates. The private key is in <code>observability/tls/logstash.pkcs8.key</code>; the CA and certificate files are public material, but should still be managed deliberately.</div>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-head"><div class="kicker">08 / Reading the tree</div><h2>Active, imported, and generated files</h2></div>
+    <table><tr><th>Category</th><th>Examples</th><th>How to think about them</th></tr>
+      <tr><td class="path">Active runtime config</td><td>Compose YAML, Prometheus/Blackbox YAML, Filebeat YAML, <code>logstash/active/crm-beats.conf</code>, Grafana provisioning/dashboard files.</td><td>Mounted by Compose or passed to a service at startup. Editing these changes runtime behavior after the relevant service is reloaded/recreated.</td></tr>
+      <tr><td class="path">Installed policy inputs</td><td>Elasticsearch JSON policies/template.</td><td>These files are sent to the Elasticsearch API by deployment scripts. Editing a JSON file does not itself change a running Elasticsearch cluster; run the corresponding installer or deployment workflow.</td></tr>
+      <tr><td class="path">Manual import/test material</td><td>Kibana NDJSON; two Logstash stdin pipelines.</td><td>Kibana saved objects need an explicit import. The two test pipelines are not mounted by Compose and are for manual parser experiments.</td></tr>
+      <tr><td class="path">Generated runtime artifacts</td><td>TLS certificates/keys, Docker log paths written into .env, Python bytecode cache.</td><td>Created or refreshed by tools. Do not treat generated key material as ordinary source code.</td></tr>
+    </table>
+    <h3>Remaining generated file</h3>
+    <p><code>scripts/__pycache__/refresh-log-paths.cpython-313.pyc</code> is Python's compiled cache for <code>refresh-log-paths.py</code>. It is not a configuration file and is not needed to understand or edit the source script.</p>
+    <h3>Safe ways to inspect the running system</h3>
+    <pre># List service state
+make status
+
+# Follow an individual service log
+docker compose --env-file .env -f compose.yaml logs -f --tail=100 filebeat
+
+# Check the complete Compose configuration
+docker compose --env-file .env -f compose.yaml config --quiet
+
+# Open local-only web interfaces
+# Grafana:    http://localhost:3000
+# Prometheus: http://localhost:9090
+# Kibana:     http://localhost:5601</pre>
+    <p>Do not use <code>docker compose down -v</code> casually: it removes named volumes such as PostgreSQL data, Elasticsearch indices, Grafana state, and the snapshot repository. A Docker volume is persistence, not an off-host backup.</p>
+    <div class="callout"><strong>Summary:</strong> Prometheus/Grafana answer, “Can the health endpoint be reached, and what was its probe latency?” The Elastic pipeline answers, “What did the application and proxy log, and can I search those events?” The deployment scripts connect those systems by preparing certificates, refreshing log mounts, and installing Elasticsearch users and policies.</div>
+    <p class="page-note">Repository-specific guide based on the observability tree and root Compose setup as of December 2026. Private key contents were not read or reproduced.</p>
+  </section>
+</body>
+</html>
