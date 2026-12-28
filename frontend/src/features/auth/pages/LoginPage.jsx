@@ -41,7 +41,7 @@ const LoginForm = () => {
     const [errorMessage, setErrorMessage] = useState('')
 
     const handleLogin = async (event) => {
-        event.preventDefault();
+        event.preventDefault()
         try {
             await authService.login({email: form.email, password: form.password, remember: form.remember})
         } catch(error) {

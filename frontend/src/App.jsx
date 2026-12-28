@@ -7,6 +7,7 @@ import PrivacyPolicy from '@/features/legal/pages/PrivacyPolicy'
 import TermsOfService from '@/features/legal/pages/TermsOfService'
 import ForgotPassword from '@/features/auth/pages/ForgotPassword'
 import ResetPassword from '@/features/auth/pages/ResetPassword'
+import Employees from './features/employees/pages/Employees'
 
 function App() {
 
@@ -22,6 +23,8 @@ function App() {
 
                 <Route path="/forgot-password" element={<ForgotPassword />} />
                 <Route path="/reset-password" element={<ResetPassword />} />
+
+                <Route path="/employees" element={<Employees />} />
 
             </Routes>
         </BrowserRouter>
