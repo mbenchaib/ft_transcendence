@@ -48,6 +48,7 @@ INSTALLED_APPS = [
 
     #third party apps
     'rest_framework',
+    'django_filters',
 
 
     #local apps
@@ -144,16 +145,6 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
-
-# Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
-
 # user model
 AUTH_USER_MODEL = "users.User"
 
@@ -164,25 +155,36 @@ SESSION_COOKIE_SAMESITE = 'Lax'
 CSRF_COOKIE_SAMESITE = 'Lax'
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
-APPEND_SLASH = True
+APPEND_SLASH = False
+
+REST_FRAMEWORK = {
+    'EXCEPTION_HANDLER': 'config.exceptions.api_exception_handler',
+}
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.environ.get('MEDIA_ROOT', BASE_DIR / 'media')
+VEHICLE_DOCUMENT_MAX_SIZE = 4 * 1024 * 1024
 
 # reset password settings
 PASSWORD_RESET_FRONTEND_URL = (
-    "http://localhost:5173/reset-password"
+    "http://localhost:8080/reset-password"
 )
 
-DEFAULT_FROM_EMAIL = "niggers@example.com"
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'noreply@app.com')
 
 MAILERS = {
     "default": {
-        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "BACKEND": os.environ.get(
+            'MAIL_BACKEND',
+            'django.core.mail.backends.smtp.EmailBackend',
+        ),
         "OPTIONS": {
-            "host": "smtp.gmail.com",
-            "port": 587,
-            "use_tls": True,
-            "username": 'hhtghj790@gmail.com',
-            "password": 'ocpd wujt rvaf mtaj',
-            "timeout": 10,
+            "host": os.environ.get('MAIL_HOST', 'smtp.gmail.com'),
+            "port": int(os.environ.get('MAIL_PORT', 587)),
+            "use_tls": os.environ.get('MAIL_USE_TLS', 'true').lower() == 'true',
+            "username": os.environ.get('MAIL_USERNAME', ''),
+            "password": os.environ.get('MAIL_PASSWORD', ''),
+            "timeout": int(os.environ.get('MAIL_TIMEOUT', 10)),
         },
     },
 }

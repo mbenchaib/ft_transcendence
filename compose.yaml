@@ -24,9 +24,17 @@ services:
       DB_USER: ${DB_USER:-ft_user}
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY in .env}
-      DJANGO_DEBUG: "0"
+      DJANGO_DEBUG: "false"
       DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,backend}
       CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-http://localhost:8080}
+      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-noreply@app.com}
+      MAIL_BACKEND: ${MAIL_BACKEND:-django.core.mail.backends.smtp.EmailBackend}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USE_TLS: ${MAIL_USE_TLS:-true}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_TIMEOUT: ${MAIL_TIMEOUT:-10}
     depends_on:
       postgres:
         condition: service_healthy
