@@ -3,10 +3,6 @@ from phonenumber_field.serializerfields import PhoneNumberField
 
 from .models import Client, normalize
 
-
-# Customers:
-#     - search:
-#         - name, email, number, CIN, driver licence
 class ClientSerializer(serializers.ModelSerializer):
     phone = PhoneNumberField(region="MA")
 
@@ -24,6 +20,15 @@ class ClientSerializer(serializers.ModelSerializer):
             "created_at",
         ]
         read_only_fields = ["created_at", "id"]
+
+    def validate_email(self, value):
+        value = value.strip().lower()
+        clients = Client.objects.filter(email__iexact=value)
+        if self.instance:
+            clients = clients.exclude(pk=self.instance.pk)
+        if clients.exists():
+            raise serializers.ValidationError("Email already registered.")
+        return value
 
     def validate(self, attrs):
         for field in ("lacart", "passport"):

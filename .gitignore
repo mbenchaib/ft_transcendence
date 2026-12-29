@@ -26,6 +26,9 @@ __pycache__/
 /backend/postgres_data/
 /backend/ft_trans/db.sqlite3
 
+# Uploaded files (vehicle documents)
+/backend/ft_trans/media/
+
 postman
 .postman
 
@@ -44,3 +47,22 @@ frontend/dist/
 
 # Generated Elasticsearch CA
 /observability/logstash/certs/ca.crt
+
+# Uploaded media
+/backend/ft_trans/media/
+
+# Logs
+*.log
+
+# Testing / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

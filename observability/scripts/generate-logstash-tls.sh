@@ -26,13 +26,7 @@ fi
 CA_FILE="$TLS_DIR/ca.crt"
 CERT_FILE="$TLS_DIR/logstash.crt"
 
-if [[ -e "$CA_FILE" || -e "$CERT_FILE" || -e "$KEY_FILE" ]]; then
-
-    if [[ ! -f "$CA_FILE" || ! -f "$CERT_FILE" || ! -f "$KEY_FILE" ]]; then
-        echo "ERROR: Incomplete Logstash TLS files." >&2
-        exit 1
-    fi
-
+if [[ -f "$CA_FILE" && -f "$CERT_FILE" && -f "$KEY_FILE" ]]; then
     echo "Existing Logstash TLS certificates found."
 
     openssl verify \
@@ -54,6 +48,12 @@ if [[ -e "$CA_FILE" || -e "$CERT_FILE" || -e "$KEY_FILE" ]]; then
     echo "TLS_GENERATION=PASS"
     exit 0
 fi
+
+if [[ -e "$CA_FILE" || -e "$CERT_FILE" || -e "$KEY_FILE" ]]; then
+    echo "Incomplete Logstash TLS files - regenerating all three files."
+    rm -f "$CA_FILE" "$CERT_FILE" "$KEY_FILE"
+fi
+
 WORK_DIR="$(mktemp -d)"
 trap 'rm -rf "$WORK_DIR"' EXIT
 

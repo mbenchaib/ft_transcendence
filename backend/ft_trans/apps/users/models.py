@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser, UserManager as BaseUserManager
+from phonenumber_field.modelfields import PhoneNumberField
 
 
 class UserManager(BaseUserManager):
@@ -10,9 +11,9 @@ class UserManager(BaseUserManager):
 
 
 class User(AbstractUser):
-    username = models.CharField(max_length=150, unique=True, null=True, blank=True)
-
+    username = models.CharField(max_length=150, unique=False, null=True, blank=True)
     email = models.EmailField(unique=True)
+    number = PhoneNumberField(region="MA", unique=True, null=True, blank=True)
     photo = models.ImageField(upload_to="users/", null=True, blank=True)
     boss = models.ForeignKey('self', on_delete=models.CASCADE, null=True, blank=True, related_name='workers')
     # no role = no access to the crm endpoints until an admin gives one

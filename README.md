@@ -42,3 +42,4 @@ For backend development, create a virtual environment under `backend/.venv`, ins
 
 ## Still unfinished
 Protected routing and current-user API, client management, bookings, CRM dashboard, employee UI, password-reset flow, tests for the full feature set, HTTPS, deployment hardening, ELK deployment integration, and production security review. No feature should be considered production-ready.
+# test_tranc

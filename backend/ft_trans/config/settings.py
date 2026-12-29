@@ -56,6 +56,8 @@ INSTALLED_APPS = [
     #local apps
     'apps.users',
     'apps.clients',
+    'apps.vehicles',
+    'apps.reservations',
     'apps.company',
     'apps.core',
 ]
@@ -146,16 +148,6 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
-
-# Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
-
 # user model
 AUTH_USER_MODEL = "users.User"
 # ids are big integers, like the migrations (django 6 default)
@@ -198,14 +190,20 @@ VEHICLE_DOCUMENT_MAX_SIZE = 4 * 1024 * 1024
 
 MAILERS = {
     "default": {
-        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "BACKEND": os.environ.get(
+            'MAIL_BACKEND',
+            'django.core.mail.backends.smtp.EmailBackend',
+        ),
         "OPTIONS": {
-            "host": os.environ.get("SMTP_HOST", "smtp.gmail.com"),
-            "port": int(os.environ.get("SMTP_PORT", "587")),
-            "use_tls": True,
-            "username": os.environ.get("SMTP_USERNAME", ""),
-            "password": os.environ.get("SMTP_PASSWORD", ""),
-            "timeout": 10,
+            "host": os.environ.get("SMTP_HOST", os.environ.get("MAIL_HOST", "smtp.gmail.com")),
+            "port": int(os.environ.get("SMTP_PORT", os.environ.get("MAIL_PORT", "587"))),
+            "use_tls": os.environ.get(
+                "SMTP_USE_TLS",
+                os.environ.get("MAIL_USE_TLS", "true"),
+            ).lower() == "true",
+            "username": os.environ.get("SMTP_USERNAME", os.environ.get("MAIL_USERNAME", "")),
+            "password": os.environ.get("SMTP_PASSWORD", os.environ.get("MAIL_PASSWORD", "")),
+            "timeout": int(os.environ.get("SMTP_TIMEOUT", os.environ.get("MAIL_TIMEOUT", "10"))),
         },
     },
 }
@@ -218,8 +216,8 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',
     ],
-    # every error also has "error" with one message, like the auth views
-    'EXCEPTION_HANDLER': 'apps.core.exceptions.api_exception_handler',
+    # every error also has "error" with one message; also maps ProtectedError to 409
+    'EXCEPTION_HANDLER': 'config.exceptions.api_exception_handler',
     # lists answer {"count", "next", "previous", "results"}, ?page=2, ?page_size= up to 100
     'DEFAULT_PAGINATION_CLASS': 'apps.core.pagination.PageNumberPagination',
     'PAGE_SIZE': 25,
