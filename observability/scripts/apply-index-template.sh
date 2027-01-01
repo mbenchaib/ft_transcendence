@@ -4,7 +4,6 @@ set -euo pipefail
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$PROJECT_ROOT"
 
-CONTAINER="observability-elasticsearch-1"
 TEMPLATE_FILE="observability/elasticsearch/crm-logs-v2-template.json"
 TEMPLATE_NAME="crm-logs-v2-template"
 
@@ -13,7 +12,7 @@ python3 -m json.tool "$TEMPLATE_FILE" > /dev/null
 
 echo "[2/3] Applying Elasticsearch index template..."
 
-docker exec -i "$CONTAINER" sh -c '
+docker compose exec -T elasticsearch sh -c '
   set -eu
 
   CA=$(find /usr/share/elasticsearch/config/certs \

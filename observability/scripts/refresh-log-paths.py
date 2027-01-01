@@ -3,15 +3,25 @@
 from pathlib import Path
 import subprocess
 
-ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
+ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
 CONTAINERS = {
-    "NGINX": "ft_transcendence-nginx-1",
-    "BACKEND": "ft_transcendence-backend-1",
+    "NGINX": "nginx",
+    "BACKEND": "backend",
 }
 
+def get_log_locations(service):
+    container = subprocess.check_output(
+        ["docker", "compose", "ps", "-q", service],
+        cwd=ENV_FILE.parent,
+        text=True,
+    ).strip()
 
-def get_log_locations(container):
+    if not container or "\n" in container:
+        raise RuntimeError(
+            f"Expected exactly one container for service: {service}"
+        )
+
     details = subprocess.check_output(
         [
             "docker",
@@ -26,20 +36,22 @@ def get_log_locations(container):
     container_id, running, driver, path = details.split("|", 3)
 
     if running != "true":
-        raise RuntimeError(f"Container not running: {container}")
+        raise RuntimeError(f"Container not running: {service}")
 
     if driver != "json-file":
-        raise RuntimeError(f"Unexpected logging driver: {container}")
+        raise RuntimeError(f"Unexpected logging driver: {service}")
 
-    expected_dir = Path("/var/lib/docker/containers") / container_id
+    expected_dir = Path(path).parent
     expected_file = expected_dir / f"{container_id}-json.log"
 
-    if Path(path) != expected_file:
-        raise RuntimeError(f"Unexpected Docker log path: {container}")
+    if (
+        not Path(path).is_absolute()
+        or expected_dir.name != container_id
+        or Path(path) != expected_file
+    ):
+        raise RuntimeError(f"Unexpected Docker log path: {service}")
 
     return str(expected_file), str(expected_dir)
-
-
 def main():
     updates = {}
 

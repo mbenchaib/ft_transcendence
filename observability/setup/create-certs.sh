@@ -36,5 +36,11 @@ fi
 chown -R 1000:0 "$CERTS"
 find "$CERTS" -type d -exec chmod 750 {} \;
 find "$CERTS" -type f -exec chmod 640 {} \;
+SNAPSHOT_DIR="/usr/share/elasticsearch/snapshots"
 
+mkdir -p "$SNAPSHOT_DIR"
+chown 1000:0 "$SNAPSHOT_DIR"
+chmod 750 "$SNAPSHOT_DIR"
+
+echo "Snapshot storage permissions configured."
 echo "Certificate setup completed"
