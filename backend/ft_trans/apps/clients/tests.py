@@ -1,4 +1,8 @@
+from io import StringIO
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
 from django.test import TestCase
 from rest_framework.test import APIClient
 
@@ -66,3 +70,22 @@ class ClientListSearchFilterTests(TestCase):
 
 		self.assertEqual(response.status_code, 200)
 		self.assertEqual(response.data["id"], self.client_record.id)
+
+	@patch("apps.clients.management.commands.seed_demo_business.getpass")
+	def test_seed_demo_business_creates_owner_employees_and_clients_idempotently(self, mock_getpass):
+		mock_getpass.side_effect = ["Local-test-only-password-901!", "Local-test-only-password-901!"]
+		output = StringIO()
+		call_command("seed_demo_business", owner_email="demo-owner@example.com", stdout=output)
+		call_command("seed_demo_business", owner_email="demo-owner@example.com", stdout=output)
+
+		self.assertEqual(
+			Client.objects.filter(
+				owner__email="demo-owner@example.com",
+				email__endswith="@example.test",
+			).count(),
+			10,
+		)
+		self.assertEqual(
+			get_user_model().objects.filter(boss__email="demo-owner@example.com").count(),
+			3,
+		)
